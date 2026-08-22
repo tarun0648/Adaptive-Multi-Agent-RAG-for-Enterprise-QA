@@ -49,6 +49,16 @@ TEST_QDRANT_GRPC_PORT = int(os.getenv("ARGUS_TEST_QDRANT_GRPC_PORT", "16334"))
 TEST_HOST = os.getenv("ARGUS_TEST_HOST", "127.0.0.1")
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Register the golden-file regeneration flag."""
+    parser.addoption(
+        "--update-golden",
+        action="store_true",
+        default=False,
+        help="Rewrite parser golden files instead of comparing against them.",
+    )
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _isolate_environment() -> Iterator[None]:
     """Strip inherited ARGUS_* variables for the whole session.
@@ -426,3 +436,123 @@ def headers_for(token_for: Callable[[User], str]) -> Callable[[User], dict[str, 
 
 
 ROLE_NAMES = [Role.ADMIN, Role.MANAGER, Role.EMPLOYEE, Role.AUDITOR]
+
+
+# ---------------------------------------------------------------------------
+# Ingestion and retrieval
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="session")
+def encoder(settings: Settings):
+    """One embedding model for the whole session.
+
+    Loading bge-small takes a second or two and several hundred megabytes.
+    Per-test would make the retrieval suite unusable; the model is stateless, so
+    sharing it is safe.
+    """
+    from argus.embeddings.encoder import Encoder
+
+    instance = Encoder(settings.embeddings)
+    yield instance
+    instance.shutdown()
+
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def clean_vector_store(running_app: FastAPI, settings: Settings, tenants):
+    """Drop each tenant's Qdrant collection and BM25 index before a test.
+
+    The `tenants` fixture truncates MySQL, but Qdrant and Redis live outside that
+    transaction. Without this, chunks from a previous test stay searchable and a
+    retrieval assertion can pass or fail depending on what ran before it.
+    """
+    from argus.retrieval.bm25 import Bm25Index
+    from argus.vectorstore.collections import collection_name
+
+    qdrant = running_app.state.qdrant
+    redis = running_app.state.redis
+    alpha_tenant, beta_tenant = tenants
+
+    for tenant in (alpha_tenant, beta_tenant):
+        name = collection_name(settings, tenant.org.id)
+        if await qdrant.collection_exists(name):
+            await qdrant.delete_collection(name)
+    async for key in redis.scan_iter(match="argus:bm25:*"):
+        await redis.delete(key)
+    Bm25Index.clear_memo()
+    yield
+
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def ingest(running_app: FastAPI, settings: Settings, encoder, clean_vector_store):
+    """Ingest bytes as a document belonging to a tenant, returning the report."""
+    from argus.db.enums import DocumentStatus
+    from argus.db.models.document import Document, DocumentTag
+    from argus.ingestion.pipeline import IngestionPipeline, content_hash
+
+    factory: async_sessionmaker[AsyncSession] = running_app.state.session_factory
+
+    async def _ingest(
+        *,
+        org_id: int,
+        uploader_id: int,
+        data: bytes,
+        filename: str,
+        mime_type: str,
+        tags: list[str] | None = None,
+    ):
+        async with factory() as session:
+            document = Document(
+                org_id=org_id,
+                uploaded_by_user_id=uploader_id,
+                filename=filename,
+                mime_type=mime_type,
+                size_bytes=len(data),
+                sha256=content_hash(data),
+                status=DocumentStatus.QUEUED,
+            )
+            session.add(document)
+            await session.flush()
+            for tag in tags or []:
+                session.add(DocumentTag(org_id=org_id, document_id=document.id, tag=tag))
+            await session.commit()
+            document_id = document.id
+
+        async with factory() as session:
+            pipeline = IngestionPipeline(
+                settings=settings,
+                session=session,
+                qdrant=running_app.state.qdrant,
+                redis=running_app.state.redis,
+                encoder=encoder,
+            )
+            return await pipeline.ingest(document_id, data)
+
+    return _ingest
+
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def retriever(running_app: FastAPI, settings: Settings, encoder):
+    """Build a RetrievalService bound to a fresh session."""
+    from argus.retrieval.service import RetrievalService
+
+    factory: async_sessionmaker[AsyncSession] = running_app.state.session_factory
+
+    async def _search(user, query: str, **overrides):
+        from argus.retrieval.service import RetrievalOverrides
+
+        async with factory() as session:
+            merged = await session.merge(user)
+            service = RetrievalService(
+                settings=settings,
+                session=session,
+                qdrant=running_app.state.qdrant,
+                redis=running_app.state.redis,
+                encoder=encoder,
+                llm=overrides.pop("llm", None),
+            )
+            return await service.retrieve(
+                query, user=merged, overrides=RetrievalOverrides(**overrides)
+            )
+
+    return _search

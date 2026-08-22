@@ -17,9 +17,18 @@ COPY src ./src
 
 RUN pip install --no-cache-dir . \
     && useradd --create-home --uid 10001 argus \
-    && chown -R argus:argus /app
+    # Both of these are named-volume mount points. Docker gives an empty volume
+    # the ownership of the directory it covers, so they must exist and belong to
+    # the non-root user *before* the volume is attached -- otherwise the mount
+    # lands as root-owned and the process cannot write to it.
+    && mkdir -p /app/var/documents /home/argus/.cache/huggingface \
+    && chown -R argus:argus /app /home/argus
 
 USER argus
+
+# sentence-transformers reads HF_HOME for its model cache; setting it here means
+# the path is the same whether the container runs the API or the worker.
+ENV HF_HOME=/home/argus/.cache/huggingface
 
 EXPOSE 8000
 

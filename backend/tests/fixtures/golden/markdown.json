@@ -1,0 +1,69 @@
+{
+  "page_count": null,
+  "warnings": [],
+  "blocks": [
+    {
+      "text": "Leave Policy",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "Leave Policy",
+      "heading_level": 1
+    },
+    {
+      "text": "Employees accrue annual leave monthly.",
+      "kind": "paragraph",
+      "page_number": null,
+      "heading": "Leave Policy",
+      "heading_level": 1
+    },
+    {
+      "text": "Annual Leave",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "Annual Leave",
+      "heading_level": 2
+    },
+    {
+      "text": "Full-time staff receive 25 days per calendar year.",
+      "kind": "paragraph",
+      "page_number": null,
+      "heading": "Annual Leave",
+      "heading_level": 2
+    },
+    {
+      "text": "- Carry-over is capped at 5 days.",
+      "kind": "list_item",
+      "page_number": null,
+      "heading": "Annual Leave",
+      "heading_level": 2
+    },
+    {
+      "text": "- Requests need two weeks notice.",
+      "kind": "list_item",
+      "page_number": null,
+      "heading": "Annual Leave",
+      "heading_level": 2
+    },
+    {
+      "text": "Setext Heading",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "Setext Heading",
+      "heading_level": 1
+    },
+    {
+      "text": "Text under a setext heading.",
+      "kind": "paragraph",
+      "page_number": null,
+      "heading": "Setext Heading",
+      "heading_level": 1
+    },
+    {
+      "text": "def accrual(months: int) -> float:\n    return months * 2.08",
+      "kind": "code",
+      "page_number": null,
+      "heading": "Setext Heading",
+      "heading_level": 1
+    }
+  ]
+}

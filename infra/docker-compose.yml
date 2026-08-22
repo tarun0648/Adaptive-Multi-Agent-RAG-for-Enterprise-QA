@@ -116,10 +116,61 @@ services:
       # Long enough to satisfy the RFC 7518 minimum so the stack starts from a
       # clean clone. Not a secret: override it anywhere real.
       ARGUS_AUTH__JWT_SECRET: ${ARGUS_AUTH__JWT_SECRET:-local-development-only-jwt-signing-secret-not-for-production}
+      ARGUS_STORAGE__DOCUMENTS_PATH: /app/var/documents
+      HF_HOME: /home/argus/.cache/huggingface
     ports:
       - "${ARGUS_API_PORT:-8000}:8000"
+    volumes:
+      # Shared with the worker: the API writes uploaded bytes, the worker reads
+      # them. Job arguments carry ids, not a 50MB PDF through Redis.
+      - document_storage:/app/var/documents
+      # Model weights are ~1.7GB. A named volume means they survive a rebuild
+      # instead of being re-downloaded on every container start.
+      - model_cache:/home/argus/.cache/huggingface
+
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: argus-worker
+    restart: unless-stopped
+    # A separate process, not a thread in the API. Ingestion is CPU-bound --
+    # parsing, tokenising, a torch forward pass per batch -- and holds the GIL
+    # for long stretches; running it in-process would stall every request.
+    # Not `arq <settings class>`: arq reads class attributes at import time,
+    # which silently drops our Redis configuration. See worker.run().
+    command: ["python", "-m", "argus.ingestion.worker"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    environment:
+      ARGUS_ENVIRONMENT: ${ARGUS_ENVIRONMENT:-local}
+      ARGUS_OBSERVABILITY__LOG_FORMAT: ${ARGUS_OBSERVABILITY__LOG_FORMAT:-json}
+      ARGUS_DATABASE__HOST: mysql
+      ARGUS_DATABASE__PORT: 3306
+      ARGUS_DATABASE__USER: ${ARGUS_DATABASE__USER:-argus}
+      ARGUS_DATABASE__PASSWORD: ${ARGUS_DATABASE__PASSWORD:-argus_dev_password}
+      ARGUS_DATABASE__NAME: ${ARGUS_DATABASE__NAME:-argus}
+      ARGUS_REDIS__HOST: redis
+      ARGUS_REDIS__PORT: 6379
+      ARGUS_QDRANT__HOST: qdrant
+      ARGUS_QDRANT__PORT: 6333
+      ARGUS_QDRANT__GRPC_PORT: 6334
+      ARGUS_LLM__API_KEY: ${ARGUS_LLM__API_KEY:-nvapi-placeholder-phase1}
+      ARGUS_AUTH__JWT_SECRET: ${ARGUS_AUTH__JWT_SECRET:-local-development-only-jwt-signing-secret-not-for-production}
+      ARGUS_STORAGE__DOCUMENTS_PATH: /app/var/documents
+      HF_HOME: /home/argus/.cache/huggingface
+    volumes:
+      - document_storage:/app/var/documents
+      - model_cache:/home/argus/.cache/huggingface
 
 volumes:
   mysql_data:
   redis_data:
   qdrant_data:
+  document_storage:
+  model_cache:

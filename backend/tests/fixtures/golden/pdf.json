@@ -1,0 +1,498 @@
+{
+  "page_count": 35,
+  "warnings": [
+    "removed 1 repeated header/footer lines"
+  ],
+  "blocks": [
+    {
+      "text": "1. Notice Period",
+      "kind": "list_item",
+      "page_number": 1,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The notice period provisions apply to all permanent staff. Requests relating to notice period are handled by the relevant business partner within ten working days of submission. Where notice period arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 1,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "2. Flexible Working",
+      "kind": "list_item",
+      "page_number": 2,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The flexible working provisions apply to all permanent staff. Requests relating to flexible working are handled by the relevant business partner within ten working days of submission. Where flexible working arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 2,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "3. Parental Leave",
+      "kind": "list_item",
+      "page_number": 3,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The parental leave provisions apply to all permanent staff. Requests relating to parental leave are handled by the relevant business partner within ten working days of submission. Where parental leave arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 3,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "4. Study Support",
+      "kind": "list_item",
+      "page_number": 4,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The study support provisions apply to all permanent staff. Requests relating to study support are handled by the relevant business partner within ten working days of submission. Where study support arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 4,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "5. Relocation Assistance",
+      "kind": "list_item",
+      "page_number": 5,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The relocation assistance provisions apply to all permanent staff. Requests relating to relocation assistance are handled by the relevant business partner within ten working days of submission. Where relocation assistance arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 5,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "6. Professional Membership",
+      "kind": "list_item",
+      "page_number": 6,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The professional membership provisions apply to all permanent staff. Requests relating to professional membership are handled by the relevant business partner within ten working days of submission. Where professional membership arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 6,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "7. Equipment Provision",
+      "kind": "list_item",
+      "page_number": 7,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The equipment provision provisions apply to all permanent staff. Requests relating to equipment provision are handled by the relevant business partner within ten working days of submission. Where equipment provision arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 7,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "8. Travel Booking",
+      "kind": "list_item",
+      "page_number": 8,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The travel booking provisions apply to all permanent staff. Requests relating to travel booking are handled by the relevant business partner within ten working days of submission. Where travel booking arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 8,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "9. Overtime Recording",
+      "kind": "list_item",
+      "page_number": 9,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The overtime recording provisions apply to all permanent staff. Requests relating to overtime recording are handled by the relevant business partner within ten working days of submission. Where overtime recording arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 9,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "10. Performance Review",
+      "kind": "list_item",
+      "page_number": 10,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The performance review provisions apply to all permanent staff. Requests relating to performance review are handled by the relevant business partner within ten working days of submission. Where performance review arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 10,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "11. Grievance Handling",
+      "kind": "list_item",
+      "page_number": 11,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The grievance handling provisions apply to all permanent staff. Requests relating to grievance handling are handled by the relevant business partner within ten working days of submission. Where grievance handling arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 11,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "12. Data Retention",
+      "kind": "list_item",
+      "page_number": 12,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The data retention provisions apply to all permanent staff. Requests relating to data retention are handled by the relevant business partner within ten working days of submission. Where data retention arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 12,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "13. Site Access",
+      "kind": "list_item",
+      "page_number": 13,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The site access provisions apply to all permanent staff. Requests relating to site access are handled by the relevant business partner within ten working days of submission. Where site access arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 13,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "14. Sickness Absence",
+      "kind": "list_item",
+      "page_number": 14,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The sickness absence provisions apply to all permanent staff. Requests relating to sickness absence are handled by the relevant business partner within ten working days of submission. Where sickness absence arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 14,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "15. Pension Contribution",
+      "kind": "list_item",
+      "page_number": 15,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The pension contribution provisions apply to all permanent staff. Requests relating to pension contribution are handled by the relevant business partner within ten working days of submission. Where pension contribution arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 15,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "16. Share Scheme",
+      "kind": "list_item",
+      "page_number": 16,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The share scheme provisions apply to all permanent staff. Requests relating to share scheme are handled by the relevant business partner within ten working days of submission. Where share scheme arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 16,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "17. Long Service Award",
+      "kind": "list_item",
+      "page_number": 17,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The long service award provisions apply to all permanent staff. Requests relating to long service award are handled by the relevant business partner within ten working days of submission. Where long service award arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 17,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "18. Probation Period",
+      "kind": "list_item",
+      "page_number": 18,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The probation period provisions apply to all permanent staff. Requests relating to probation period are handled by the relevant business partner within ten working days of submission. Where probation period arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 18,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "19. Notice Period",
+      "kind": "list_item",
+      "page_number": 19,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "The notice period provisions apply to all permanent staff. Requests relating to notice period are handled by the relevant business partner within ten working days of submission. Where notice period arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 19,
+      "heading": null,
+      "heading_level": null
+    },
+    {
+      "text": "5.3 Commuting Allowance",
+      "kind": "heading",
+      "page_number": 20,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "Employees based in the Manchester office receive a commuting allowance of 1450 pounds per calendar year, claimable in two instalments. Claims submitted after the end of the following quarter are not reimbursed. Receipts must accompany every claim.",
+      "kind": "paragraph",
+      "page_number": 20,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "21. Parental Leave",
+      "kind": "list_item",
+      "page_number": 21,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The parental leave provisions apply to all permanent staff. Requests relating to parental leave are handled by the relevant business partner within ten working days of submission. Where parental leave arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 21,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "22. Study Support",
+      "kind": "list_item",
+      "page_number": 22,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The study support provisions apply to all permanent staff. Requests relating to study support are handled by the relevant business partner within ten working days of submission. Where study support arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 22,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "23. Relocation Assistance",
+      "kind": "list_item",
+      "page_number": 23,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The relocation assistance provisions apply to all permanent staff. Requests relating to relocation assistance are handled by the relevant business partner within ten working days of submission. Where relocation assistance arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 23,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "24. Professional Membership",
+      "kind": "list_item",
+      "page_number": 24,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The professional membership provisions apply to all permanent staff. Requests relating to professional membership are handled by the relevant business partner within ten working days of submission. Where professional membership arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 24,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "25. Equipment Provision",
+      "kind": "list_item",
+      "page_number": 25,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The equipment provision provisions apply to all permanent staff. Requests relating to equipment provision are handled by the relevant business partner within ten working days of submission. Where equipment provision arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 25,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "26. Travel Booking",
+      "kind": "list_item",
+      "page_number": 26,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The travel booking provisions apply to all permanent staff. Requests relating to travel booking are handled by the relevant business partner within ten working days of submission. Where travel booking arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 26,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "27. Overtime Recording",
+      "kind": "list_item",
+      "page_number": 27,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The overtime recording provisions apply to all permanent staff. Requests relating to overtime recording are handled by the relevant business partner within ten working days of submission. Where overtime recording arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 27,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "28. Performance Review",
+      "kind": "list_item",
+      "page_number": 28,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The performance review provisions apply to all permanent staff. Requests relating to performance review are handled by the relevant business partner within ten working days of submission. Where performance review arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 28,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "29. Grievance Handling",
+      "kind": "list_item",
+      "page_number": 29,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The grievance handling provisions apply to all permanent staff. Requests relating to grievance handling are handled by the relevant business partner within ten working days of submission. Where grievance handling arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 29,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "30. Data Retention",
+      "kind": "list_item",
+      "page_number": 30,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The data retention provisions apply to all permanent staff. Requests relating to data retention are handled by the relevant business partner within ten working days of submission. Where data retention arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 30,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "31. Site Access",
+      "kind": "list_item",
+      "page_number": 31,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The site access provisions apply to all permanent staff. Requests relating to site access are handled by the relevant business partner within ten working days of submission. Where site access arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 31,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "32. Sickness Absence",
+      "kind": "list_item",
+      "page_number": 32,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The sickness absence provisions apply to all permanent staff. Requests relating to sickness absence are handled by the relevant business partner within ten working days of submission. Where sickness absence arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 32,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "33. Pension Contribution",
+      "kind": "list_item",
+      "page_number": 33,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The pension contribution provisions apply to all permanent staff. Requests relating to pension contribution are handled by the relevant business partner within ten working days of submission. Where pension contribution arrangements conflict with local regulations, the local requirement takes precedence and the exception is recorded centrally.",
+      "kind": "paragraph",
+      "page_number": 33,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "34. Share Scheme",
+      "kind": "list_item",
+      "page_number": 34,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The share scheme provisions apply to all permanent staff. Requests relating to share scheme are handled by the relevant business partner within ten working days of submission. Where share scheme arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 34,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "35. Long Service Award",
+      "kind": "list_item",
+      "page_number": 35,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    },
+    {
+      "text": "The long service award provisions apply to all permanent staff. Requests relating to long service award are handled by the relevant business partner within ten working days of submission. Where long service award arrangements conflict with local regulations, the local requirement takes",
+      "kind": "paragraph",
+      "page_number": 35,
+      "heading": "5.3 Commuting Allowance",
+      "heading_level": 2
+    }
+  ]
+}

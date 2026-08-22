@@ -53,7 +53,7 @@ Infrastructure only. There is no retrieval, no agent and no evaluation yet.
 |---|---|---|
 | 1 | Skeleton, infrastructure, test harness | **Done** |
 | 2 | Data model, auth, RBAC, audit trail | **Done** |
-| 3 | Ingestion and hybrid retrieval | Not started |
+| 3 | Ingestion and hybrid retrieval | **Done** |
 | 4 | LLM provider, tracing, cost accounting | Not started |
 | 5 | Architectures A and B | Not started |
 | 6 | Architecture C (agentic RAG, safe text-to-SQL) | Not started |
@@ -66,7 +66,7 @@ Infrastructure only. There is no retrieval, no agent and no evaluation yet.
 
 ## Architecture as it exists today
 
-This diagram reflects Phases 1–2, and is updated each phase.
+This diagram reflects Phases 1–3, and is updated each phase.
 
 ```mermaid
 graph TB
@@ -74,49 +74,70 @@ graph TB
         HTTP["HTTP client<br/><i>frontend arrives in Phase 9</i>"]
     end
 
-    subgraph api["FastAPI application (argus)"]
-        MW["RequestContextMiddleware<br/>request id → ContextVar → logs"]
-        EH["Exception handlers<br/>ArgusError → HTTP, one place"]
-
-        subgraph authz["Authentication and authorization"]
-            AUTH["/auth login · refresh · logout · me<br/>JWT access + rotating refresh"]
-            RP["require_permission(...)<br/><i>on every data route</i>"]
-            SCOPE["AccessScope · DataScope<br/>row-level: self / team / org"]
-        end
-
-        subgraph routes["Data routes"]
-            R["users · documents · conversations<br/>employees · expenses · tickets<br/>leave · departments · permissions · audit"]
-        end
-
-        HEALTH["/health · /health/ready"]
+    subgraph api["FastAPI application"]
+        MW["Request context · error envelope"]
+        AUTH["/auth · JWT + rotating refresh"]
+        RP["require_permission(...)<br/><i>on every data route</i>"]
+        UP["POST /documents<br/>store bytes · enqueue"]
+        SEARCH["POST /search"]
     end
 
-    subgraph audit["Audit (structural, not opt-in)"]
-        LISTEN["SQLAlchemy before_flush / after_flush<br/><i>catches every ORM mutation</i>"]
-        ACTOR["AuditActor ContextVar"]
+    subgraph worker["arq worker (separate process)"]
+        PARSE["parse<br/>PDF · DOCX · MD · HTML · CSV<br/><i>pages, headings, furniture stripped</i>"]
+        CHUNK["chunk<br/><i>structure-aware, token-budgeted</i><br/>parent + child"]
+        EMBED["embed<br/><i>bge-small, thread pool, Redis cache</i>"]
+        INDEX["index<br/><i>Qdrant + BM25</i>"]
+        PARSE --> CHUNK --> EMBED --> INDEX
     end
 
-    subgraph infra["Containers (infra/docker-compose.yml)"]
-        MYSQL[("MySQL 8 · 18 tables<br/>Alembic migrations<br/>audit_log append-only triggers")]
-        REDIS[("Redis 7<br/>login rate limit · token denylist")]
-        QDRANT[("Qdrant<br/><i>vectors in Phase 3</i>")]
+    subgraph retrieval["argus/retrieval"]
+        SCOPE["AccessScope → Qdrant payload filter<br/><i>filter before search, not after</i>"]
+        DENSE["dense (Qdrant)"]
+        BM25["BM25 (rank_bm25)"]
+        FUSE["fuse · RRF or weighted"]
+        RERANK["cross-encoder rerank<br/><i>toggleable</i>"]
+        SCOPE --> DENSE --> FUSE
+        SCOPE --> BM25 --> FUSE
+        FUSE --> RERANK
     end
 
-    HTTP --> MW --> EH --> AUTH
-    EH --> R
-    EH --> HEALTH
-    AUTH -->|access token| RP --> SCOPE --> R
-    R --> MYSQL
-    AUTH --> REDIS
-    RP -.->|denials| LISTEN
-    R --> LISTEN
-    ACTOR -.-> LISTEN
-    LISTEN --> MYSQL
-    HEALTH -.-> QDRANT
+    subgraph infra["Containers"]
+        MYSQL[("MySQL 8<br/>19 tables · audit triggers")]
+        REDIS[("Redis 7<br/>queue · embedding cache<br/>BM25 index · denylist")]
+        QDRANT[("Qdrant<br/>per-org collections<br/>payload indexes")]
+    end
 
-    style QDRANT stroke-dasharray: 5 5
+    HTTP --> MW --> AUTH
+    MW --> RP --> UP & SEARCH
+    UP -->|job id| REDIS
+    REDIS -->|dequeue| PARSE
+    UP -->|bytes| MYSQL
+    INDEX --> QDRANT
+    INDEX --> MYSQL
+    INDEX --> REDIS
+    SEARCH --> SCOPE
+    RERANK --> MYSQL
+
     style infra fill:#f6f8fa,stroke:#d0d7de
 ```
+
+### What Phase 3 added
+
+- **Ingestion in a worker, never in the request path.** Parsers for PDF, DOCX,
+  TXT, Markdown, HTML and CSV, preserving page numbers and headings because
+  citations depend on them. A 59-page PDF reaches `indexed` in about ten seconds.
+- **Structure-aware chunking** that descends section → block → sentence → token
+  and only splits mid-sentence when nothing structural is left, with parent
+  chunks stored for small-to-big retrieval.
+- **Hybrid retrieval** — dense over Qdrant plus BM25, fused by RRF or weighted
+  score, optionally reranked by a cross-encoder, with HyDE and multi-query
+  available and off by default.
+- **Access control pushed into the vector store.** A user cannot retrieve a chunk
+  they lack permission for at any `k`, with any query, because the forbidden
+  chunk is never a candidate — proven by a suite that plants the forbidden text
+  as the single best semantic match.
+- **A retrieval benchmark** over a real public-domain corpus, so retrieval can be
+  tuned before any agent exists.
 
 Dashed: present but not yet carrying application traffic. Retrieval arrives in
 Phase 3.
@@ -223,10 +244,13 @@ backend/          Python package `argus` (src/ layout) — the entire backend
     permissions/    capabilities (static, role-based) + scopes (dynamic, row-level)
     audit/          unit-of-work listeners; auditing a route cannot forget
     db/             models, enums, migrations-backed schema, session dependency
+    ingestion/      parsers, chunker, tokenizer, pipeline, arq worker
+    embeddings/     local encoder (thread pool) + Redis vector cache
+    retrieval/      dense · BM25 · fusion · rerank · query transforms
     llm/            provider protocol + deterministic FakeLLMProvider
   migrations/       Alembic; reversible, tested against real MySQL
-  scripts/          seed.py (deterministic), db_reset.py
-  tests/            565 tests; integration tests hit real containers
+  scripts/          seed, db_reset, fetch_corpus, build_retrieval_devset, bench_retrieval
+  tests/            797 tests; integration tests hit real containers
 frontend/         placeholder — React app lands in Phase 9
 infra/            docker-compose (dev and ephemeral test), MySQL init
 docs/adr/         architecture decision records
@@ -254,9 +278,28 @@ These are enforced, not aspirational.
 
 `ruff` (lint + format), `mypy --strict` on `src/`, and `pytest` with coverage
 failing under 80%. CI additionally builds the backend image and smoke-tests that
-it serves liveness. Current: **565 tests passing, 97% coverage** on `src/argus`
-(97% on both `argus/auth` and `argus/permissions`) — measured by `make test`,
-not estimated.
+it serves liveness. Current: **797 tests passing** — measured by `make test`, not
+estimated.
+
+## Retrieval benchmarking
+
+Retrieval is measured on its own, before any agent exists, because agent quality
+is bounded by retrieval quality — if the answering passage never enters the
+context, no amount of reasoning recovers it.
+
+```bash
+make bench     # fetches the corpus, validates the query set, runs every config
+```
+
+The corpus is a real public-domain document (IRS Publication 15, 59 pages),
+fetched by checksum rather than committed. Relevance is labelled **by page**, not
+by chunk id, so the labels survive re-chunking — see
+[ADR 0008](docs/adr/0008-page-level-retrieval-labels.md).
+
+Results land in `datasets/bench_retrieval_results.json`. **These are retrieval
+tuning numbers on a 24-question development set, not research results** — the
+Phase 8 benchmark measures architectures, has unanswerable questions and a
+calibrated judge, and is what the results table above will eventually report.
 
 ## Documentation
 

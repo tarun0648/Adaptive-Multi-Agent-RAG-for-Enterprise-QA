@@ -1,0 +1,3442 @@
+{
+  "dataset": "retrieval_dev_v1.jsonl",
+  "dataset_size": 24,
+  "corpus": [
+    "irs-p15-employers-tax-guide.pdf"
+  ],
+  "top_k": 5,
+  "candidate_pool_size": 50,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "reranker_model": "BAAI/bge-reranker-base",
+  "chunk_size_tokens": 512,
+  "chunk_overlap_tokens": 64,
+  "rrf_k": 60,
+  "hybrid_alpha": 0.5,
+  "note": "Retrieval development set, not the Phase 8 evaluation benchmark. Relevance is judged at page level so the labels survive re-chunking.",
+  "results": [
+    {
+      "name": "dense_only",
+      "recall_at_k": 0.6042,
+      "precision_at_k": 0.225,
+      "mrr": 0.4771,
+      "ndcg_at_10": 0.5004,
+      "hit_rate": 0.6667,
+      "median_latency_ms": 5.5,
+      "p95_latency_ms": 6.8,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            38,
+            59,
+            32,
+            38
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 16.26
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            39,
+            59,
+            33,
+            38
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.79
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            59,
+            36,
+            42,
+            36,
+            41
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.62
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            55,
+            29,
+            34,
+            28,
+            34
+          ],
+          "first_relevant_rank": 4,
+          "latency_ms": 5.81
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            26,
+            59,
+            46,
+            20
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.93
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            24,
+            29,
+            53,
+            58,
+            41
+          ],
+          "first_relevant_rank": 5,
+          "latency_ms": 5.7
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            49,
+            42,
+            22,
+            27
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.32
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            41,
+            59,
+            36,
+            41
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.33
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            11,
+            26,
+            58,
+            59,
+            6
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.87
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            41,
+            16,
+            21,
+            16,
+            22
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.31
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            13,
+            19,
+            38,
+            15,
+            20
+          ],
+          "first_relevant_rank": 4,
+          "latency_ms": 5.46
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            30,
+            59,
+            59,
+            9,
+            13
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.56
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            1,
+            6,
+            55,
+            29,
+            35
+          ],
+          "first_relevant_rank": 4,
+          "latency_ms": 5.02
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            51,
+            51,
+            24,
+            29,
+            50
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.2
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            49,
+            22,
+            28,
+            22,
+            28
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.78
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            17,
+            35,
+            12,
+            17
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.17
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            46,
+            47,
+            48,
+            49,
+            50
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.54
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            30,
+            9,
+            13,
+            9,
+            13
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.28
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            9,
+            24,
+            54,
+            59,
+            4
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.21
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            48,
+            42,
+            48,
+            42
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.67
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            38,
+            58,
+            32,
+            38
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.0
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            17,
+            35,
+            12,
+            17
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.26
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            47,
+            42,
+            48,
+            48
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.33
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            59,
+            59,
+            37,
+            42,
+            36
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 4.74
+        }
+      ]
+    },
+    {
+      "name": "bm25_only",
+      "recall_at_k": 0.8125,
+      "precision_at_k": 0.325,
+      "mrr": 0.7188,
+      "ndcg_at_10": 0.72,
+      "hit_rate": 0.875,
+      "median_latency_ms": 5.5,
+      "p95_latency_ms": 5.8,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            34,
+            35,
+            34,
+            33
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.41
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            34,
+            33,
+            33,
+            34,
+            34
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.64
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            59,
+            36,
+            36,
+            12,
+            39
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4.65
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            28,
+            11,
+            29,
+            26,
+            27
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.94
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            20,
+            59,
+            48,
+            19
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.27
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            59,
+            41,
+            22,
+            30,
+            41
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.42
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            11,
+            11,
+            43,
+            39
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.82
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            38,
+            21,
+            59
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.16
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            3,
+            44,
+            6,
+            7,
+            6
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.56
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            16,
+            16,
+            29,
+            16,
+            29
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.66
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            59,
+            15,
+            51,
+            13,
+            15
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.51
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            8,
+            1,
+            59,
+            9,
+            8
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.75
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            29,
+            30,
+            1,
+            40,
+            39
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.36
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            23,
+            24,
+            18,
+            24,
+            39
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.41
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            22,
+            22,
+            41,
+            23,
+            41
+          ],
+          "first_relevant_rank": 4,
+          "latency_ms": 5.47
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            23,
+            23,
+            2
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.23
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            29,
+            42,
+            42,
+            30,
+            40
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.77
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            9,
+            9,
+            42,
+            10,
+            21
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.36
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            53,
+            54,
+            4,
+            38,
+            44
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.5
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            5,
+            43,
+            39,
+            42
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.82
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            32,
+            34,
+            33,
+            33
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.29
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            11,
+            12,
+            8,
+            7
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.04
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            41,
+            41,
+            42,
+            32
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.46
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            58,
+            31,
+            36,
+            35,
+            36
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.29
+        }
+      ]
+    },
+    {
+      "name": "hybrid_rrf",
+      "recall_at_k": 0.75,
+      "precision_at_k": 0.3,
+      "mrr": 0.6701,
+      "ndcg_at_10": 0.6765,
+      "hit_rate": 0.8333,
+      "median_latency_ms": 5.5,
+      "p95_latency_ms": 5.8,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            32,
+            33,
+            32,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.81
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            33,
+            34,
+            34,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.18
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            59,
+            36,
+            36,
+            39,
+            38
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.04
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            28,
+            29,
+            26,
+            26,
+            11
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.67
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            59,
+            20,
+            12,
+            48
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.3
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            22,
+            53,
+            24,
+            29
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.85
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            42,
+            25,
+            24,
+            21
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.42
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            59,
+            41,
+            37
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.46
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            6,
+            7,
+            58,
+            3,
+            57
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.82
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            16,
+            16,
+            29,
+            29,
+            18
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.45
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            13,
+            15,
+            59,
+            15,
+            51
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.91
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            59,
+            8,
+            9,
+            40,
+            46
+          ],
+          "first_relevant_rank": 4,
+          "latency_ms": 5.54
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            1,
+            29,
+            30,
+            39,
+            24
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.52
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            24,
+            23,
+            24,
+            25,
+            24
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.86
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            22,
+            22,
+            23,
+            23,
+            1
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 5.14
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            2,
+            23,
+            22
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.71
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            46,
+            47,
+            48,
+            49,
+            50
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.48
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            9,
+            9,
+            13,
+            13,
+            29
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.45
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            54,
+            4,
+            4,
+            53,
+            38
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.8
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            42,
+            43,
+            5,
+            43
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.32
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            32,
+            34,
+            33,
+            33
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.49
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            11,
+            8,
+            11
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.61
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            41,
+            42,
+            41,
+            41
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.29
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            58,
+            38,
+            37
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.73
+        }
+      ]
+    },
+    {
+      "name": "hybrid_weighted",
+      "recall_at_k": 0.75,
+      "precision_at_k": 0.2917,
+      "mrr": 0.6611,
+      "ndcg_at_10": 0.6682,
+      "hit_rate": 0.8333,
+      "median_latency_ms": 5.7,
+      "p95_latency_ms": 6.1,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            32,
+            33,
+            34,
+            38
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.41
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            33,
+            34,
+            34,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.7
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            59,
+            36,
+            36,
+            39,
+            42
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.42
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            28,
+            29,
+            26,
+            55,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.51
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            59,
+            20,
+            26,
+            46
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.04
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            53,
+            41,
+            59,
+            29,
+            24
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.58
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            49,
+            11,
+            42,
+            11
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.11
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            41,
+            59,
+            59
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.74
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            6,
+            7,
+            3,
+            58,
+            11
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.39
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            16,
+            16,
+            29,
+            41,
+            21
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.4
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            13,
+            15,
+            59,
+            15,
+            19
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.59
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            59,
+            9,
+            8,
+            30,
+            1
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 6.03
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            29,
+            1,
+            6,
+            55,
+            30
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.77
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            24,
+            23,
+            24,
+            24,
+            51
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5.75
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            22,
+            22,
+            23,
+            23,
+            49
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 5.98
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            17,
+            35,
+            23
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.35
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            30,
+            46,
+            47,
+            48,
+            49
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 6.06
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            9,
+            9,
+            30,
+            13,
+            13
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.75
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            54,
+            53,
+            4,
+            4,
+            38
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5.61
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            42,
+            5,
+            48,
+            42
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.89
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            32,
+            34,
+            33,
+            33
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5.05
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            11,
+            35,
+            17
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6.02
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            47,
+            41,
+            42,
+            42
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 5.49
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            59,
+            58,
+            36,
+            36,
+            31
+          ],
+          "first_relevant_rank": 5,
+          "latency_ms": 5.48
+        }
+      ]
+    },
+    {
+      "name": "dense_only+rerank",
+      "recall_at_k": 0.7917,
+      "precision_at_k": 0.325,
+      "mrr": 0.675,
+      "ndcg_at_10": 0.6807,
+      "hit_rate": 0.875,
+      "median_latency_ms": 2766.7,
+      "p95_latency_ms": 3014.8,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            34,
+            32,
+            33,
+            32,
+            33
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 11564.93
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            33,
+            34,
+            32,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2723.69
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            59,
+            12,
+            39
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2743.8
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            29,
+            28,
+            11,
+            12,
+            27
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 2672.7
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            20,
+            48,
+            59,
+            54
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2185.5
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            22,
+            41,
+            9,
+            53,
+            29
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 2674.93
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            42,
+            43,
+            25,
+            29
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2821.82
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            37,
+            37,
+            36
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2692.72
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            3,
+            7,
+            57,
+            6,
+            58
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 2742.67
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            29,
+            16,
+            18,
+            16,
+            29
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 2780.09
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            59,
+            13,
+            51,
+            49,
+            15
+          ],
+          "first_relevant_rank": 5,
+          "latency_ms": 2711.29
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            8,
+            9,
+            39,
+            11,
+            40
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 2753.3
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            29,
+            1,
+            39,
+            40,
+            44
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2847.26
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            23,
+            24,
+            24,
+            24,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2912.34
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            22,
+            22,
+            23,
+            23,
+            41
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 2820.6
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            23,
+            35,
+            38
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2793.57
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            29,
+            30,
+            52,
+            51,
+            46
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2392.63
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            9,
+            9,
+            13,
+            13,
+            13
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 3048.1
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            53,
+            53,
+            53,
+            4,
+            54
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 2809.32
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            5,
+            42,
+            43,
+            42
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2734.49
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            33,
+            32,
+            34,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2970.39
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            7,
+            11,
+            8,
+            12
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 2895.19
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            41,
+            41,
+            42,
+            41
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 2456.45
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            58,
+            36,
+            34,
+            36,
+            32
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 3014.84
+        }
+      ]
+    },
+    {
+      "name": "bm25_only+rerank",
+      "recall_at_k": 0.8125,
+      "precision_at_k": 0.325,
+      "mrr": 0.7153,
+      "ndcg_at_10": 0.7136,
+      "hit_rate": 0.875,
+      "median_latency_ms": 4605.6,
+      "p95_latency_ms": 6060.2,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            34,
+            32,
+            33,
+            32,
+            33
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 3599.51
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            33,
+            35,
+            34,
+            32
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 3534.66
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            59,
+            12,
+            12
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 1801.41
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            29,
+            28,
+            11,
+            12,
+            27
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4764.74
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            20,
+            48,
+            59,
+            18
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 3295.83
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            22,
+            41,
+            42,
+            51
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 3416.82
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            42,
+            43,
+            43,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4889.69
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            37,
+            37,
+            36
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 3577.29
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            3,
+            7,
+            57,
+            6,
+            58
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 4110.73
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            29,
+            16,
+            18,
+            16,
+            29
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5032.15
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            59,
+            14,
+            13,
+            51,
+            49
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4446.63
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            8,
+            1,
+            19,
+            9,
+            38
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 3973.63
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            29,
+            1,
+            39,
+            40,
+            44
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4358.6
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            23,
+            24,
+            24,
+            24,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4086.06
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            22,
+            22,
+            23,
+            23,
+            41
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 5094.88
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            23,
+            23,
+            42
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4841.85
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            29,
+            42,
+            42,
+            43,
+            30
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4795.84
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            9,
+            9,
+            53,
+            42,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4764.48
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            53,
+            53,
+            53,
+            4,
+            54
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 4331.15
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            5,
+            42,
+            10,
+            43
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6060.25
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            33,
+            32,
+            34,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5567.21
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            7,
+            11,
+            2,
+            8
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6651.43
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            41,
+            41,
+            42,
+            43
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 6610.9
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            58,
+            35,
+            36,
+            31,
+            34
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4849.8
+        }
+      ]
+    },
+    {
+      "name": "hybrid_rrf+rerank",
+      "recall_at_k": 0.8125,
+      "precision_at_k": 0.3333,
+      "mrr": 0.7153,
+      "ndcg_at_10": 0.7136,
+      "hit_rate": 0.875,
+      "median_latency_ms": 6259.0,
+      "p95_latency_ms": 7117.7,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            34,
+            32,
+            33,
+            32,
+            33
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 5744.82
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            33,
+            35,
+            34,
+            32
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5225.81
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            59,
+            12,
+            12
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5079.2
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            29,
+            28,
+            11,
+            12,
+            27
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 7360.22
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            20,
+            48,
+            59,
+            18
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5202.44
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            22,
+            41,
+            42,
+            9
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5329.62
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            42,
+            43,
+            43,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6571.52
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            37,
+            37,
+            36
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 7117.67
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            3,
+            7,
+            57,
+            6,
+            58
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 6998.6
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            29,
+            16,
+            18,
+            16,
+            29
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 7730.16
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            59,
+            14,
+            13,
+            51,
+            49
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 6612.55
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            8,
+            1,
+            19,
+            9,
+            38
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 6867.41
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            29,
+            1,
+            39,
+            40,
+            44
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6357.24
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            23,
+            24,
+            24,
+            24,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6678.22
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            22,
+            22,
+            23,
+            23,
+            41
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 6429.41
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            23,
+            23,
+            35
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6598.95
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            29,
+            42,
+            42,
+            43,
+            30
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5554.59
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            9,
+            9,
+            42,
+            13,
+            13
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6578.63
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            53,
+            53,
+            53,
+            4,
+            54
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 6012.29
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            5,
+            42,
+            10,
+            43
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 6160.74
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            33,
+            32,
+            34,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5710.33
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            7,
+            11,
+            2,
+            8
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5570.81
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            41,
+            41,
+            42,
+            41
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4696.76
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            58,
+            35,
+            36,
+            31,
+            34
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4213.36
+        }
+      ]
+    },
+    {
+      "name": "hybrid_weighted+rerank",
+      "recall_at_k": 0.8125,
+      "precision_at_k": 0.3333,
+      "mrr": 0.7153,
+      "ndcg_at_10": 0.7136,
+      "hit_rate": 0.875,
+      "median_latency_ms": 4977.6,
+      "p95_latency_ms": 5852.3,
+      "queries": [
+        {
+          "query_id": "dev-001",
+          "question": "Who is a monthly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            34,
+            32,
+            33,
+            32,
+            33
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 4666.94
+        },
+        {
+          "query_id": "dev-002",
+          "question": "When do I become a semiweekly schedule depositor?",
+          "category": "lookup",
+          "relevant_pages": [
+            33
+          ],
+          "retrieved_pages": [
+            33,
+            33,
+            35,
+            34,
+            32
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4275.42
+        },
+        {
+          "query_id": "dev-003",
+          "question": "What is the trust fund recovery penalty?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            59,
+            12,
+            12
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4288.01
+        },
+        {
+          "query_id": "dev-004",
+          "question": "What should I do if an employee gives me an invalid Form W-4?",
+          "category": "procedural",
+          "relevant_pages": [
+            28
+          ],
+          "retrieved_pages": [
+            29,
+            28,
+            11,
+            12,
+            27
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 6149.98
+        },
+        {
+          "query_id": "dev-005",
+          "question": "Where do I find the government per diem rates for meals and lodging?",
+          "category": "lookup",
+          "relevant_pages": [
+            20
+          ],
+          "retrieved_pages": [
+            20,
+            20,
+            48,
+            59,
+            18
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4505.53
+        },
+        {
+          "query_id": "dev-006",
+          "question": "How is third-party sick pay treated for withholding?",
+          "category": "multi_page",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            22,
+            41,
+            42,
+            51
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4379.0
+        },
+        {
+          "query_id": "dev-007",
+          "question": "What happens if an employee repays wages from a previous year?",
+          "category": "procedural",
+          "relevant_pages": [
+            43
+          ],
+          "retrieved_pages": [
+            43,
+            42,
+            43,
+            43,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5047.62
+        },
+        {
+          "query_id": "dev-008",
+          "question": "What are the penalties for depositing employment taxes late?",
+          "category": "lookup",
+          "relevant_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            36,
+            36,
+            37,
+            37,
+            36
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5326.02
+        },
+        {
+          "query_id": "dev-009",
+          "question": "How do I pay employment taxes electronically?",
+          "category": "procedural",
+          "relevant_pages": [
+            35,
+            36
+          ],
+          "retrieved_pages": [
+            3,
+            7,
+            57,
+            6,
+            58
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5415.61
+        },
+        {
+          "query_id": "dev-010",
+          "question": "Are wages paid to my child subject to social security tax?",
+          "category": "rare_term",
+          "relevant_pages": [
+            16
+          ],
+          "retrieved_pages": [
+            29,
+            16,
+            18,
+            16,
+            29
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 6167.32
+        },
+        {
+          "query_id": "dev-011",
+          "question": "Who counts as a statutory employee?",
+          "category": "definition",
+          "relevant_pages": [
+            14,
+            15
+          ],
+          "retrieved_pages": [
+            59,
+            14,
+            13,
+            51,
+            49
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 5272.98
+        },
+        {
+          "query_id": "dev-012",
+          "question": "What is backup withholding and when does it apply?",
+          "category": "definition",
+          "relevant_pages": [
+            39,
+            40
+          ],
+          "retrieved_pages": [
+            8,
+            1,
+            19,
+            9,
+            38
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 5326.92
+        },
+        {
+          "query_id": "dev-013",
+          "question": "What is the social security wage base limit?",
+          "category": "numeric",
+          "relevant_pages": [
+            29,
+            30
+          ],
+          "retrieved_pages": [
+            29,
+            1,
+            39,
+            40,
+            44
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5146.69
+        },
+        {
+          "query_id": "dev-014",
+          "question": "How should supplemental wages such as bonuses be withheld?",
+          "category": "procedural",
+          "relevant_pages": [
+            22,
+            23
+          ],
+          "retrieved_pages": [
+            23,
+            24,
+            24,
+            24,
+            25
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4955.65
+        },
+        {
+          "query_id": "dev-015",
+          "question": "How do employees report tips to their employer?",
+          "category": "procedural",
+          "relevant_pages": [
+            23
+          ],
+          "retrieved_pages": [
+            22,
+            22,
+            23,
+            23,
+            41
+          ],
+          "first_relevant_rank": 3,
+          "latency_ms": 5756.3
+        },
+        {
+          "query_id": "dev-016",
+          "question": "When must I file Form 8027 for tip income?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            12,
+            23,
+            23,
+            35
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4793.35
+        },
+        {
+          "query_id": "dev-017",
+          "question": "What is Additional Medicare Tax withholding?",
+          "category": "definition",
+          "relevant_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            29,
+            42,
+            42,
+            43,
+            30
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4520.45
+        },
+        {
+          "query_id": "dev-018",
+          "question": "What records must an employer keep and for how long?",
+          "category": "lookup",
+          "relevant_pages": [
+            9
+          ],
+          "retrieved_pages": [
+            9,
+            9,
+            42,
+            13,
+            13
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4999.61
+        },
+        {
+          "query_id": "dev-019",
+          "question": "What is a CPEO and what are its filing obligations?",
+          "category": "rare_term",
+          "relevant_pages": [
+            5
+          ],
+          "retrieved_pages": [
+            53,
+            53,
+            53,
+            4,
+            54
+          ],
+          "first_relevant_rank": null,
+          "latency_ms": 4572.65
+        },
+        {
+          "query_id": "dev-020",
+          "question": "How do I correct a previously filed employment tax return?",
+          "category": "procedural",
+          "relevant_pages": [
+            41,
+            42
+          ],
+          "retrieved_pages": [
+            41,
+            5,
+            42,
+            10,
+            43
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5072.41
+        },
+        {
+          "query_id": "dev-021",
+          "question": "What is the lookback period for determining my deposit schedule?",
+          "category": "definition",
+          "relevant_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            33,
+            32,
+            34,
+            34
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 4382.02
+        },
+        {
+          "query_id": "dev-022",
+          "question": "When are paper Forms 1099 due to the IRS?",
+          "category": "deadline",
+          "relevant_pages": [
+            12
+          ],
+          "retrieved_pages": [
+            12,
+            7,
+            11,
+            2,
+            8
+          ],
+          "first_relevant_rank": 1,
+          "latency_ms": 5852.34
+        },
+        {
+          "query_id": "dev-023",
+          "question": "How are fractions-of-cents adjustments reported?",
+          "category": "rare_term",
+          "relevant_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            40,
+            41,
+            41,
+            42,
+            41
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4332.66
+        },
+        {
+          "query_id": "dev-024",
+          "question": "What is the accuracy of deposits rule?",
+          "category": "rare_term",
+          "relevant_pages": [
+            31,
+            35
+          ],
+          "retrieved_pages": [
+            58,
+            35,
+            36,
+            31,
+            34
+          ],
+          "first_relevant_rank": 2,
+          "latency_ms": 4630.15
+        }
+      ]
+    }
+  ]
+}

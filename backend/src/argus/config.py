@@ -183,6 +183,48 @@ class EmbeddingSettings(BaseModel):
     normalize: bool = True
     max_seq_length: int = 512
     cache_ttl_seconds: int = 604800  # 7 days; embeddings are deterministic per model
+    # Blocking work is pushed to a small thread pool. Bigger is not better: the
+    # forward pass already uses every core through torch's own threading, so
+    # extra Python threads just add contention.
+    encode_threads: int = 2
+
+
+class StorageSettings(BaseModel):
+    """Where uploaded document bytes live.
+
+    Local disk for now. The ingestion worker and the API are separate processes
+    sharing a volume, which is why this is a path both must agree on rather than
+    an in-memory handoff. Phase 11 can point it at object storage without any
+    call site changing.
+    """
+
+    documents_path: Path = Path("var/documents")
+    max_upload_bytes: int = 52_428_800  # 50 MiB
+    allowed_mime_types: tuple[str, ...] = (
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "text/plain",
+        "text/markdown",
+        "text/html",
+        "text/csv",
+    )
+
+
+class WorkerSettings(BaseModel):
+    """Background job execution (arq).
+
+    Ingestion never runs in the request path: parsing a 40-page PDF and embedding
+    its chunks takes tens of seconds on CPU, and an HTTP request that does that
+    holds a connection open and blocks the event loop the moment anything in the
+    chain is synchronous.
+    """
+
+    queue_name: str = "argus:jobs"
+    max_jobs: int = 4
+    job_timeout_seconds: int = 900
+    max_tries: int = 3
+    keep_result_seconds: int = 3600
+    health_check_interval_seconds: int = 60
 
 
 class RetrievalSettings(BaseModel):
@@ -198,6 +240,11 @@ class RetrievalSettings(BaseModel):
     chunk_size_tokens: int = 512
     chunk_overlap_tokens: int = 64
     min_chunk_tokens: int = 32
+    # Parent chunks exist so retrieval can find a precise passage and then widen
+    # to the surrounding context ("small-to-big"). They are stored but not
+    # embedded; only children are searchable.
+    parent_chunk_size_tokens: int = 2048
+    small_to_big_enabled: bool = False
 
     top_k: int = 5
     candidate_pool_size: int = 50  # fused candidates handed to the reranker
@@ -212,7 +259,13 @@ class RetrievalSettings(BaseModel):
 
     hyde_enabled: bool = False
     multi_query_enabled: bool = False
+    multi_query_count: int = 3
     min_score: float = 0.0
+    # BM25 tokenised corpora are cached per org so an ingest only tokenises the
+    # new chunks rather than the whole collection.
+    bm25_cache_ttl_seconds: int = 86400
+    bm25_k1: float = 1.5
+    bm25_b: float = 0.75
 
 
 class AgentSettings(BaseModel):
@@ -378,6 +431,8 @@ class Settings(BaseSettings):
     redis: RedisSettings = Field(default_factory=RedisSettings)
     qdrant: QdrantSettings = Field(default_factory=QdrantSettings)
     embeddings: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
+    storage: StorageSettings = Field(default_factory=StorageSettings)
+    worker: WorkerSettings = Field(default_factory=WorkerSettings)
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     agents: AgentSettings = Field(default_factory=AgentSettings)
     evaluation: EvaluationSettings = Field(default_factory=EvaluationSettings)

@@ -1,0 +1,34 @@
+{
+  "page_count": null,
+  "warnings": [],
+  "blocks": [
+    {
+      "text": "employee_number | department | location | annual_leave_days",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "fixture.csv",
+      "heading_level": 1
+    },
+    {
+      "text": "employee_number: E00001 | department: Engineering | location: London | annual_leave_days: 25",
+      "kind": "table_row",
+      "page_number": null,
+      "heading": "fixture.csv",
+      "heading_level": 1
+    },
+    {
+      "text": "employee_number: E00002 | department: Finance | location: New York | annual_leave_days: 22",
+      "kind": "table_row",
+      "page_number": null,
+      "heading": "fixture.csv",
+      "heading_level": 1
+    },
+    {
+      "text": "employee_number: E00003 | department: Support | location: Manchester | annual_leave_days: 25",
+      "kind": "table_row",
+      "page_number": null,
+      "heading": "fixture.csv",
+      "heading_level": 1
+    }
+  ]
+}

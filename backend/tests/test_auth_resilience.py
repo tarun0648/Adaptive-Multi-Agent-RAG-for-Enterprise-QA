@@ -30,31 +30,62 @@ from argus.permissions.capabilities import Capability, role_has
 from argus.permissions.dependencies import client_ip
 
 
+class BrokenPipeline:
+    """A pipeline whose queueing methods succeed and whose execute fails.
+
+    Mirrors redis-py's real shape: queueing a command on a pipeline is
+    synchronous and only ``execute`` is awaited. Making the queue methods async
+    here would leave un-awaited coroutines behind and produce a confusing
+    RuntimeWarning instead of the failure under test.
+    """
+
+    def __init__(self, error: Exception) -> None:
+        self.error = error
+
+    def set(self, *_args: object, **_kwargs: object) -> BrokenPipeline:
+        return self
+
+    def incr(self, *_args: object, **_kwargs: object) -> BrokenPipeline:
+        return self
+
+    def expire(self, *_args: object, **_kwargs: object) -> BrokenPipeline:
+        return self
+
+    def hset(self, *_args: object, **_kwargs: object) -> BrokenPipeline:
+        return self
+
+    def hdel(self, *_args: object, **_kwargs: object) -> BrokenPipeline:
+        return self
+
+    async def execute(self) -> None:
+        raise self.error
+
+
 class BrokenRedis:
     """A Redis client where every operation fails at the socket level."""
 
     def __init__(self, error: Exception | None = None) -> None:
         self.error = error or RedisConnectionError("connection refused")
 
-    def pipeline(self) -> BrokenRedis:
-        return self
-
-    def incr(self, *_args: object, **_kwargs: object) -> None:
-        return None
-
-    def expire(self, *_args: object, **_kwargs: object) -> None:
-        return None
-
-    async def execute(self) -> None:
-        raise self.error
+    def pipeline(self) -> BrokenPipeline:
+        return BrokenPipeline(self.error)
 
     async def set(self, *_args: object, **_kwargs: object) -> None:
+        raise self.error
+
+    async def get(self, *_args: object, **_kwargs: object) -> None:
         raise self.error
 
     async def exists(self, *_args: object, **_kwargs: object) -> None:
         raise self.error
 
     async def delete(self, *_args: object, **_kwargs: object) -> None:
+        raise self.error
+
+    async def mget(self, *_args: object, **_kwargs: object) -> None:
+        raise self.error
+
+    async def hgetall(self, *_args: object, **_kwargs: object) -> None:
         raise self.error
 
 

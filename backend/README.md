@@ -37,11 +37,28 @@ src/argus/
     engine.py           async engine + session factory
     session.py          request-scoped session dependency
   cache/ vectorstore/   Redis and Qdrant clients + health probes
+  ingestion/
+    parsers/            PDF, DOCX, TXT/MD, HTML, CSV -- pages and headings preserved
+    chunking.py         section -> block -> sentence -> token, with parent chunks
+    tokenizer.py        counts in the embedding model's own tokens
+    pipeline.py         parse -> chunk -> persist -> embed -> index
+    worker.py           arq worker; ingestion never runs in the request path
+    storage.py          content-addressed bytes shared by API and worker
+  embeddings/
+    encoder.py          sentence-transformers in a thread pool, batched
+    cache.py            Redis float32 vector cache keyed by (model, text hash)
+  retrieval/
+    filters.py          AccessScope -> Qdrant payload filter (filter BEFORE search)
+    dense.py bm25.py    the two retrievers
+    fusion.py           RRF and weighted score fusion
+    rerank.py           cross-encoder, toggleable
+    transform.py        HyDE and multi-query, both off by default
+    service.py          the pipeline, with per-stage timings on every result
   llm/                  provider protocol + deterministic FakeLLMProvider
 
 migrations/        Alembic. Reversible; the round trip is a test.
-scripts/           seed.py (deterministic demo data), db_reset.py
-tests/             565 tests. Integration tests hit real containers.
+scripts/           seed, db_reset, fetch_corpus, build_retrieval_devset, bench_retrieval
+tests/             797 tests. Integration tests hit real containers.
 ```
 
 ## Running things
@@ -65,7 +82,16 @@ Alembic is driven from this directory and reads its database URL from
 .venv/bin/alembic check          # fails if the models have drifted
 ```
 
-## Two things worth knowing before you change something
+## Retrieval
+
+```bash
+make corpus    # fetch the public-domain benchmark corpus (verified by checksum)
+make devset    # rebuild and validate the labelled query set
+make bench     # run every retrieval configuration, write JSON
+make worker    # run the ingestion worker in the foreground
+```
+
+## Three things worth knowing before you change something
 
 **Coverage needs greenlet tracing.** SQLAlchemy's asyncio layer is greenlet-based,
 and without `concurrency = ["greenlet", "thread"]` in the coverage config, tracing
@@ -76,3 +102,11 @@ badly misleading — well-tested code shows as half-covered.
 name unless `values_callable` is set. `enum_column()` in `db/base.py` sets it, so
 the database contains `'admin'` rather than `'ADMIN'`. Bypassing that helper would
 silently break every hand-written and LLM-generated predicate on the column.
+
+**Parser changes move every retrieval number.** Text that moves between chunks
+changes what is retrieved, which changes the benchmark. The golden-file tests in
+`tests/test_parsers.py` pin the full structured output of every parser so a change
+shows up as a reviewable diff rather than as an unexplained shift in metrics --
+regenerate them with `pytest tests/test_parsers.py --update-golden` and read the
+diff. Stripping repeated page headers alone reversed which retrieval
+configuration won.

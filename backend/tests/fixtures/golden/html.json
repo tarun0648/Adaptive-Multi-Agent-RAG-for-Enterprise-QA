@@ -1,0 +1,48 @@
+{
+  "page_count": null,
+  "warnings": [],
+  "blocks": [
+    {
+      "text": "Security Policy",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "Security Policy",
+      "heading_level": 1
+    },
+    {
+      "text": "All laptops must be encrypted.",
+      "kind": "paragraph",
+      "page_number": null,
+      "heading": "Security Policy",
+      "heading_level": 1
+    },
+    {
+      "text": "Passwords",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "Passwords",
+      "heading_level": 2
+    },
+    {
+      "text": "Minimum twelve characters.",
+      "kind": "list_item",
+      "page_number": null,
+      "heading": "Passwords",
+      "heading_level": 2
+    },
+    {
+      "text": "Rotate on compromise.",
+      "kind": "list_item",
+      "page_number": null,
+      "heading": "Passwords",
+      "heading_level": 2
+    },
+    {
+      "text": "ssh-keygen -t ed25519",
+      "kind": "code",
+      "page_number": null,
+      "heading": "Passwords",
+      "heading_level": 2
+    }
+  ]
+}

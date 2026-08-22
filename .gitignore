@@ -32,3 +32,10 @@ models/
 .DS_Store
 .idea/
 .vscode/
+
+# Corpus documents are fetched by scripts/fetch_corpus.py, not committed.
+# They are public-domain, several megabytes, and byte-identical for everyone --
+# a manifest with checksums makes them reproducible without the repo bloat.
+datasets/corpus/*
+!datasets/corpus/.gitkeep
+var/

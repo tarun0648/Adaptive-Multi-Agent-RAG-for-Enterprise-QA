@@ -1,0 +1,62 @@
+{
+  "page_count": null,
+  "warnings": [],
+  "blocks": [
+    {
+      "text": "Expense Policy",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "Expense Policy",
+      "heading_level": 1
+    },
+    {
+      "text": "This policy applies to all permanent employees.",
+      "kind": "paragraph",
+      "page_number": null,
+      "heading": "Expense Policy",
+      "heading_level": 1
+    },
+    {
+      "text": "Approval Limits",
+      "kind": "heading",
+      "page_number": null,
+      "heading": "Approval Limits",
+      "heading_level": 2
+    },
+    {
+      "text": "Managers may approve claims up to 500 pounds.",
+      "kind": "paragraph",
+      "page_number": null,
+      "heading": "Approval Limits",
+      "heading_level": 2
+    },
+    {
+      "text": "Receipts are required.",
+      "kind": "list_item",
+      "page_number": null,
+      "heading": "Approval Limits",
+      "heading_level": 2
+    },
+    {
+      "text": "Claims lapse after 90 days.",
+      "kind": "list_item",
+      "page_number": null,
+      "heading": "Approval Limits",
+      "heading_level": 2
+    },
+    {
+      "text": "Category | Limit",
+      "kind": "table_row",
+      "page_number": null,
+      "heading": "Approval Limits",
+      "heading_level": 2
+    },
+    {
+      "text": "Travel | 1200",
+      "kind": "table_row",
+      "page_number": null,
+      "heading": "Approval Limits",
+      "heading_level": 2
+    }
+  ]
+}

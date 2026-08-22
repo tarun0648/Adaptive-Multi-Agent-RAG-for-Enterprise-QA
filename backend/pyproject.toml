@@ -36,10 +36,18 @@ dependencies = [
     "argon2-cffi>=23.1,<26",
     "pyjwt>=2.10,<3",
     "email-validator>=2.2,<3",
+    # Phase 3
+    "arq>=0.26,<0.27",
+    "sentence-transformers>=3.3,<6",
+    "rank-bm25>=0.2.2,<0.3",
+    "pypdf>=5.1,<7",
+    "python-docx>=1.1,<2",
+    "beautifulsoup4>=4.12,<5",
+    "lxml>=5.3,<7",
+    "python-multipart>=0.0.20,<0.1",
 ]
 
 # PHASE-DEPS (deliberately not installed yet, listed so the plan is visible):
-#   Phase 3: sentence-transformers, rank-bm25, pypdf, python-docx, arq
 #   Phase 4: openai
 #   Phase 6: langgraph, sqlglot
 #   Phase 8: numpy, scipy, pandas
@@ -56,6 +64,8 @@ dev = [
     # Seed data generation. A dev dependency on purpose: the production image
     # must not be able to write fake employees into a real database.
     "faker>=30,<40",
+    # Generates the multi-page PDF fixture used by the ingestion tests.
+    "reportlab>=4.2,<5",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -128,6 +138,13 @@ pretty = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
+# rank_bm25 ships no type information. Rather than silence errors at each call
+# site, the module is declared untyped here so mypy treats it as Any and keeps
+# checking everything around it.
+module = ["rank_bm25.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = "tests.*"
 strict = false
 disallow_untyped_defs = false
@@ -143,6 +160,9 @@ warn_required_dynamic_aliases = true
 # ---------------------------------------------------------------------------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# scripts/ is importable so the benchmark's metric functions can be unit tested
+# rather than only exercised through a six-minute benchmark run.
+pythonpath = ["."]
 asyncio_mode = "auto"
 # One event loop for the whole session. The DB engine, Redis pool and Qdrant
 # client are session-scoped and bind to the loop that created them; per-test

@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from arq import create_pool
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,11 +21,13 @@ from argus.api.exception_handlers import register_exception_handlers
 from argus.api.health import router as health_router
 from argus.api.middleware import RequestContextMiddleware
 from argus.api.routers.auth import router as auth_router
+from argus.api.routers.documents import router as documents_router
 from argus.api.routers.resources import router as resources_router
 from argus.audit.listeners import register_audit_listeners
 from argus.cache.client import create_redis
 from argus.config import Settings, get_settings
 from argus.db.engine import create_engine, create_session_factory
+from argus.ingestion.worker import arq_redis_settings
 from argus.logging import configure_logging, get_logger
 from argus.vectorstore.client import create_qdrant_client
 
@@ -54,6 +57,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.redis = create_redis(settings)
     app.state.qdrant = create_qdrant_client(settings)
 
+    # Job queue for ingestion. Optional on purpose: if Redis is unreachable the
+    # API still serves reads, and uploads are accepted and left queued rather
+    # than rejected. Phase 10 asserts that degradation.
+    try:
+        app.state.arq = await create_pool(arq_redis_settings(settings))
+    except Exception as exc:  # noqa: BLE001 - arq surfaces connection failures as varied types
+        app.state.arq = None
+        logger.warning("job_queue_unavailable", error=str(exc))
+
     logger.info(
         "startup_complete",
         environment=settings.environment,
@@ -76,6 +88,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     finally:
         # Dispose in reverse order of creation; each is guarded so one failing
         # shutdown cannot strand the others' sockets.
+        if app.state.arq is not None:
+            await app.state.arq.aclose()
         for name, closer in (
             ("qdrant", app.state.qdrant.close()),
             ("redis", app.state.redis.aclose()),
@@ -135,4 +149,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(resources_router)
+    app.include_router(documents_router)
     return app

@@ -100,8 +100,7 @@ class TestMatrixCoverage:
         # Capabilities with no route yet are declared for phases that will add
         # them. Listing them keeps that deliberate rather than accidental.
         assert unused == {
-            str(Capability.DOCUMENTS_WRITE),  # Phase 3: upload
-            str(Capability.DOCUMENTS_DELETE),  # Phase 3
+            str(Capability.DOCUMENTS_DELETE),  # no delete route yet
             str(Capability.PERMISSIONS_MANAGE),  # grant/revoke UI, Phase 9
             str(Capability.TRACES_READ),  # Phase 4: GET /traces/{id}
             str(Capability.HR_WRITE),  # no HR mutation route yet

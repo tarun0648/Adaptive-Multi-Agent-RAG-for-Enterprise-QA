@@ -9,8 +9,9 @@ COMPOSE      := docker compose -f infra/docker-compose.yml
 COMPOSE_TEST := docker compose -f infra/docker-compose.test.yml
 PY           := backend/.venv/bin/python
 
-.PHONY: help install up down logs ps test test-up test-down lint fmt typecheck check \
-        migrate migrate-down db-reset seed seed-verify eval clean
+.PHONY: help install up down logs logs-worker ps test test-up test-down lint fmt \
+        typecheck check migrate migrate-down db-reset seed seed-verify corpus \
+        devset bench worker eval clean
 
 help:  ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -35,6 +36,9 @@ down:  ## Stop the development stack (volumes preserved)
 
 logs:  ## Tail the API logs
 	$(COMPOSE) logs -f api
+
+logs-worker:  ## Tail the ingestion worker logs
+	$(COMPOSE) logs -f worker
 
 ps:  ## Show the development stack status
 	$(COMPOSE) ps
@@ -96,6 +100,20 @@ seed-verify:  ## Prove the seed is deterministic across three fresh runs
 		else \
 			echo "SEED IS NOT DETERMINISTIC"; exit 1; \
 		fi
+
+# --- Retrieval ---------------------------------------------------------------
+
+corpus:  ## Fetch the public-domain benchmark corpus (checksummed)
+	cd backend && .venv/bin/python scripts/fetch_corpus.py
+
+devset: corpus  ## Rebuild and validate the retrieval development query set
+	cd backend && .venv/bin/python scripts/build_retrieval_devset.py
+
+bench: devset  ## Benchmark every retrieval configuration and write JSON
+	cd backend && .venv/bin/python scripts/bench_retrieval.py
+
+worker:  ## Run the ingestion worker in the foreground (for debugging)
+	cd backend && .venv/bin/python -m argus.ingestion.worker
 
 # --- Not implemented yet ----------------------------------------------------
 # Fails loudly rather than silently succeeding. A no-op `make eval` would be
