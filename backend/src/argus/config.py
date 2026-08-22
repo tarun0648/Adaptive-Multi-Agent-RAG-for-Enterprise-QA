@@ -21,7 +21,15 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote_plus
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+)
 from pydantic_core import ErrorDetails
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -233,6 +241,75 @@ class AgentSettings(BaseModel):
     unsupported_claim_policy: Literal["retry", "strip", "abstain"] = "retry"
 
 
+class AuthSettings(BaseModel):
+    """Authentication and password hashing.
+
+    argon2id parameters follow the OWASP Password Storage Cheat Sheet's
+    "second choice" profile (19 MiB, t=2, p=1), which is the minimum they
+    consider acceptable and is comfortably affordable on a laptop. They are
+    configurable because the right cost depends on the hardware you deploy on,
+    and because tests need to turn the cost *down* -- hashing at production cost
+    in every auth test would add minutes to the suite.
+    """
+
+    # Declared before jwt_secret on purpose: pydantic validates fields in
+    # declaration order, and the secret's length requirement depends on which
+    # algorithm is in use.
+    jwt_algorithm: Literal["HS256", "HS384", "HS512"] = "HS256"
+    # Required: signing key for access and refresh tokens. No default, so a
+    # deployment cannot accidentally run on a well-known secret.
+    jwt_secret: SecretStr
+    jwt_issuer: str = "argus"
+    jwt_audience: str = "argus-api"
+
+    # Short-lived access tokens: they are stateless, so the only bound on a
+    # stolen one is its lifetime. Revocation before expiry goes through the
+    # Redis denylist written at logout.
+    access_token_ttl_seconds: int = 900  # 15 minutes
+    refresh_token_ttl_seconds: int = 1209600  # 14 days
+
+    argon2_time_cost: int = 2
+    argon2_memory_cost_kib: int = 19456
+    argon2_parallelism: int = 1
+    argon2_hash_length: int = 32
+    argon2_salt_length: int = 16
+
+    # Login rate limiting (Redis). Counted per (ip, username) so one attacker
+    # cannot lock out a user by hammering their account from elsewhere, and
+    # separately per ip so a spray across many usernames is still caught.
+    login_max_attempts_per_identity: int = 5
+    login_max_attempts_per_ip: int = 20
+    login_rate_limit_window_seconds: int = 300
+
+    password_min_length: int = 12
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def _check_secret_length(cls, value: SecretStr, info: ValidationInfo) -> SecretStr:
+        """Reject a signing key shorter than the algorithm's hash output.
+
+        RFC 7518 section 3.2 requires an HMAC key at least as long as the hash it
+        feeds. PyJWT warns and signs anyway; a weak signing key is a complete
+        authentication bypass once guessed, so ARGUS refuses to start rather than
+        warn into a log nobody reads.
+
+        A field validator rather than a model validator so the failure is
+        attributed to ``jwt_secret`` and the startup error names
+        ``ARGUS_AUTH__JWT_SECRET`` -- the variable an operator can actually set --
+        rather than the settings group as a whole.
+        """
+        algorithm = info.data.get("jwt_algorithm", "HS256")
+        minimum = {"HS256": 32, "HS384": 48, "HS512": 64}[algorithm]
+        actual = len(value.get_secret_value().encode("utf-8"))
+        if actual < minimum:
+            raise ValueError(
+                f"must be at least {minimum} bytes for {algorithm} (got {actual}). "
+                'Generate one with: python -c "import secrets; '
+                'print(secrets.token_urlsafe(64))"'
+            )
+        return value
+
+
 class EvaluationSettings(BaseModel):
     """Evaluation harness settings.
 
@@ -296,6 +373,7 @@ class Settings(BaseSettings):
     # Groups containing a required secret have no default and must come from env.
     database: DatabaseSettings
     llm: LLMSettings
+    auth: AuthSettings
 
     redis: RedisSettings = Field(default_factory=RedisSettings)
     qdrant: QdrantSettings = Field(default_factory=QdrantSettings)

@@ -1,0 +1,11 @@
+Alembic migrations for ARGUS.
+
+The database URL is read from argus.config in env.py; alembic.ini holds no
+credentials. Run from the backend/ directory:
+
+    .venv/bin/alembic upgrade head
+    .venv/bin/alembic downgrade base
+
+Every migration must be reversible. `make migrate` runs upgrade head, and the
+migration test in tests/test_migrations.py proves downgrade-then-upgrade works
+against a real MySQL instance.

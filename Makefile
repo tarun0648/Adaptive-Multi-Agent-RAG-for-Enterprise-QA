@@ -10,7 +10,7 @@ COMPOSE_TEST := docker compose -f infra/docker-compose.test.yml
 PY           := backend/.venv/bin/python
 
 .PHONY: help install up down logs ps test test-up test-down lint fmt typecheck check \
-        migrate seed eval clean
+        migrate migrate-down db-reset seed seed-verify eval clean
 
 help:  ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -69,20 +69,38 @@ typecheck:  ## Run mypy --strict over src/
 
 check: lint typecheck test  ## Everything CI runs
 
+# --- Database ---------------------------------------------------------------
+# These run against whatever ARGUS_DATABASE__* points at, which is the dev stack
+# by default. Set the variables (or use a .env) to target something else.
+
+migrate:  ## Apply Alembic migrations up to head
+	cd backend && .venv/bin/alembic upgrade head
+
+migrate-down:  ## Roll every migration back to base (destroys all data)
+	cd backend && .venv/bin/alembic downgrade base
+
+db-reset:  ## Drop every table and trigger (refuses non-dev database names)
+	cd backend && .venv/bin/python scripts/db_reset.py
+
+seed: migrate  ## Load deterministic demo data (truncates the seeded tables first)
+	cd backend && .venv/bin/python scripts/seed.py
+
+seed-verify:  ## Prove the seed is deterministic across three fresh runs
+	@cd backend && \
+		a=$$(.venv/bin/python scripts/seed.py --verify) && \
+		b=$$(.venv/bin/python scripts/seed.py --verify) && \
+		c=$$(.venv/bin/python scripts/seed.py --verify) && \
+		echo "run 1: $$a" && echo "run 2: $$b" && echo "run 3: $$c" && \
+		if [ "$$a" = "$$b" ] && [ "$$b" = "$$c" ]; then \
+			echo "Seed is deterministic."; \
+		else \
+			echo "SEED IS NOT DETERMINISTIC"; exit 1; \
+		fi
+
 # --- Not implemented yet ----------------------------------------------------
-# These fail loudly rather than silently succeeding. A no-op `make migrate`
-# would be indistinguishable from a working one, which is exactly the kind of
-# thing that hides for three phases.
-
-migrate:  ## (Phase 2) Apply Alembic migrations
-	@echo "make migrate is not implemented yet."
-	@echo "Alembic and the schema arrive in Phase 2; there is nothing to migrate."
-	@exit 1
-
-seed:  ## (Phase 2) Seed demo organisation and business data
-	@echo "make seed is not implemented yet."
-	@echo "Seeding arrives in Phase 2, after the schema exists."
-	@exit 1
+# Fails loudly rather than silently succeeding. A no-op `make eval` would be
+# indistinguishable from a working one, which is exactly the kind of thing that
+# hides for three phases.
 
 eval:  ## (Phase 8) Run the evaluation harness
 	@echo "make eval is not implemented yet."

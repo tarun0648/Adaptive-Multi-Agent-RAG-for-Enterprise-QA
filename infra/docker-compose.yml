@@ -14,6 +14,11 @@ services:
       # Statement timeout the text-to-SQL agent relies on in Phase 6; set here so
       # the guarantee is a property of the server, not of the calling code.
       - --max-execution-time=30000
+      # Required to create the audit_log append-only triggers as a non-SUPER
+      # user while binary logging is on (MySQL error 1419). The triggers here
+      # are deterministic SIGNAL statements, so the replication-safety concern
+      # this flag guards against does not apply.
+      - --log-bin-trust-function-creators=1
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-argus_root_password}
       MYSQL_DATABASE: ${ARGUS_DATABASE__NAME:-argus}
@@ -108,6 +113,9 @@ services:
       # Placeholder so the stack starts before a NIM key exists. No LLM call is
       # made before Phase 4; the key becomes genuinely required then.
       ARGUS_LLM__API_KEY: ${ARGUS_LLM__API_KEY:-nvapi-placeholder-phase1}
+      # Long enough to satisfy the RFC 7518 minimum so the stack starts from a
+      # clean clone. Not a secret: override it anywhere real.
+      ARGUS_AUTH__JWT_SECRET: ${ARGUS_AUTH__JWT_SECRET:-local-development-only-jwt-signing-secret-not-for-production}
     ports:
       - "${ARGUS_API_PORT:-8000}:8000"
 

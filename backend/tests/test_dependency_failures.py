@@ -48,6 +48,7 @@ def _unreachable_settings() -> Settings:
             "check_compatibility": False,
         },
         llm={"api_key": "unused"},
+        auth={"jwt_secret": "unreachable-settings-secret-long-enough-hs256"},
     )
 
 

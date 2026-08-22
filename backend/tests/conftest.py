@@ -17,8 +17,10 @@ appear against the real services.
 from __future__ import annotations
 
 import os
+import pathlib
+import subprocess
 import uuid
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 
 import pytest
 import pytest_asyncio
@@ -28,11 +30,15 @@ from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import Distance, VectorParams
 from redis.asyncio import Redis
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from argus.audit.listeners import register_audit_listeners
 from argus.config import Settings, build_settings
+from argus.db.enums import Role
+from argus.db.models.user import User
 from argus.llm import FakeLLMProvider
 from argus.main import create_app
+from tests.factories import Tenant, build_tenant
 
 # Matches infra/docker-compose.test.yml. Overridable so CI can map services to
 # different host ports without editing this file.
@@ -85,6 +91,17 @@ def settings(_isolate_environment: None) -> Settings:
             "collection_prefix": "argus_test",
         },
         llm={"api_key": "test-key-never-used"},
+        auth={
+            "jwt_secret": "test-signing-secret-not-used-anywhere-real",
+            # argon2 at production cost would add roughly 15ms to every password
+            # operation; across the auth and permission suites that is minutes.
+            # The tests that care about real cost parameters build their own
+            # AuthSettings explicitly.
+            "argon2_time_cost": 1,
+            "argon2_memory_cost_kib": 8,
+            "argon2_parallelism": 1,
+            "access_token_ttl_seconds": 900,
+        },
         observability={"log_level": "WARNING", "log_format": "console"},
     )
 
@@ -125,29 +142,6 @@ async def engine(running_app: FastAPI) -> AsyncEngine:
     """The process-wide engine created by the lifespan."""
     engine_obj: AsyncEngine = running_app.state.engine
     return engine_obj
-
-
-@pytest_asyncio.fixture(scope="session", loop_scope="session")
-async def harness_table(engine: AsyncEngine) -> AsyncIterator[str]:
-    """A scratch table used to prove the rollback fixture actually isolates.
-
-    Temporary until Phase 2 introduces real models and migrations; at that point
-    isolation is demonstrated against real tables and this disappears.
-    """
-    name = "harness_smoke"
-    async with engine.begin() as connection:
-        await connection.execute(text(f"DROP TABLE IF EXISTS {name}"))
-        await connection.execute(
-            text(
-                f"CREATE TABLE {name} ("
-                "  id INT PRIMARY KEY AUTO_INCREMENT,"
-                "  label VARCHAR(64) NOT NULL"
-                ") ENGINE=InnoDB"
-            )
-        )
-    yield name
-    async with engine.begin() as connection:
-        await connection.execute(text(f"DROP TABLE IF EXISTS {name}"))
 
 
 @pytest_asyncio.fixture(loop_scope="session")
@@ -236,3 +230,199 @@ def fake_llm() -> FakeLLMProvider:
     depend on execution order, which is the hardest kind of flake to diagnose.
     """
     return FakeLLMProvider()
+
+
+# ---------------------------------------------------------------------------
+# Schema and tenant data
+# ---------------------------------------------------------------------------
+
+
+def _alembic_env(settings: Settings) -> dict[str, str]:
+    """Environment for an alembic subprocess pointed at the test database."""
+    return {
+        **os.environ,
+        "ARGUS_ENVIRONMENT": "test",
+        "ARGUS_DATABASE__HOST": settings.database.host,
+        "ARGUS_DATABASE__PORT": str(settings.database.port),
+        "ARGUS_DATABASE__USER": settings.database.user,
+        "ARGUS_DATABASE__PASSWORD": settings.database.password.get_secret_value(),
+        "ARGUS_DATABASE__NAME": settings.database.name,
+        "ARGUS_LLM__API_KEY": "unused",
+        "ARGUS_AUTH__JWT_SECRET": "subprocess-secret-long-enough-for-hs256-validation",
+    }
+
+
+def run_alembic(settings: Settings, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run an alembic command against the test database and return the result."""
+    backend = pathlib.Path(__file__).resolve().parents[1]
+    return subprocess.run(  # noqa: S603 - fixed argv, no shell
+        [str(backend / ".venv" / "bin" / "alembic"), *args],
+        cwd=backend,
+        env=_alembic_env(settings),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=300,
+    )
+
+
+@pytest.fixture(scope="session")
+def migrated_database(settings: Settings) -> None:
+    """Bring the test database to head using the real migrations.
+
+    The suite runs against the migrated schema rather than
+    ``Base.metadata.create_all`` so that what is tested is what production will
+    actually run -- including the audit_log triggers, which ``create_all`` would
+    not install.
+    """
+    reset = subprocess.run(  # noqa: S603 - fixed argv, no shell
+        [
+            str(pathlib.Path(__file__).resolve().parents[1] / ".venv" / "bin" / "python"),
+            "scripts/db_reset.py",
+        ],
+        cwd=pathlib.Path(__file__).resolve().parents[1],
+        env=_alembic_env(settings),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=300,
+    )
+    assert reset.returncode == 0, reset.stderr
+    result = run_alembic(settings, "upgrade", "head")
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.fixture(scope="session")
+def demo_password() -> str:
+    """Plaintext password shared by every fixture account."""
+    return "fixture-password-long-enough"
+
+
+@pytest.fixture(scope="session")
+def demo_password_hash(settings: Settings, demo_password: str) -> str:
+    """Hash the fixture password once for the whole session.
+
+    Hashing per test would dominate the suite's runtime for no benefit -- the
+    hash is an input to these tests, not the thing under test.
+    """
+    from argus.auth.passwords import hash_password
+
+    return hash_password(demo_password, settings.auth)
+
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def tenants(
+    running_app: FastAPI,
+    migrated_database: None,
+    demo_password_hash: str,
+) -> AsyncIterator[tuple[Tenant, Tenant]]:
+    """Two fully populated, disjoint organisations, rebuilt for every test.
+
+    Rebuilt rather than shared because several tests mutate (deactivating a user,
+    deleting a conversation), and a shared fixture would make those tests
+    order-dependent -- the hardest kind of flake to track down. Truncating and
+    re-inserting ~30 rows costs a few milliseconds.
+    """
+    register_audit_listeners()
+    factory: async_sessionmaker[AsyncSession] = running_app.state.session_factory
+
+    async with factory() as session:
+        await _truncate_all(session)
+        alpha = await build_tenant(session, slug="alpha", password_hash=demo_password_hash)
+        beta = await build_tenant(session, slug="beta", password_hash=demo_password_hash)
+        await session.commit()
+        # Detached copies would lazy-load and raise; re-read what tests address.
+        for tenant in (alpha, beta):
+            for obj in (
+                tenant.org,
+                tenant.department,
+                tenant.manager_employee,
+                tenant.employee,
+                tenant.peer_employee,
+                tenant.public_document,
+                tenant.confidential_document,
+                tenant.leave_balance,
+                tenant.expense,
+                tenant.ticket,
+                tenant.conversation,
+                tenant.message,
+                tenant.second_employee_user,
+                *tenant.users.values(),
+            ):
+                await session.refresh(obj)
+        yield alpha, beta
+
+
+TRUNCATION_ORDER = [
+    "audit_log",
+    "tickets",
+    "expenses",
+    "leave_balances",
+    "messages",
+    "conversations",
+    "document_tags",
+    "document_chunks",
+    "tool_executions",
+    "trace_spans",
+    "permissions",
+    "documents",
+    "refresh_tokens",
+    "api_keys",
+    "employees",
+    "departments",
+    "users",
+    "organizations",
+]
+
+
+async def _truncate_all(session: AsyncSession) -> None:
+    await session.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
+    for table in TRUNCATION_ORDER:
+        await session.execute(text(f"TRUNCATE TABLE `{table}`"))
+    await session.execute(text("SET FOREIGN_KEY_CHECKS = 1"))
+
+
+@pytest.fixture
+def alpha(tenants: tuple[Tenant, Tenant]) -> Tenant:
+    """The first organisation."""
+    return tenants[0]
+
+
+@pytest.fixture
+def beta(tenants: tuple[Tenant, Tenant]) -> Tenant:
+    """The second organisation, used as the cross-tenant target."""
+    return tenants[1]
+
+
+@pytest.fixture
+def token_for(settings: Settings) -> Callable[[User], str]:
+    """Mint an access token directly for a user.
+
+    Permission and isolation tests use this instead of the login endpoint: they
+    are about authorization, and paying for a full credential exchange in each
+    would only slow them down. The login flow has its own suite.
+    """
+    from argus.auth.tokens import issue_access_token
+
+    def _mint(user: User) -> str:
+        return issue_access_token(
+            user_id=user.id,
+            org_id=user.org_id,
+            role=user.role,
+            settings=settings.auth,
+        ).token
+
+    return _mint
+
+
+@pytest.fixture
+def headers_for(token_for: Callable[[User], str]) -> Callable[[User], dict[str, str]]:
+    """Authorization headers for a user."""
+
+    def _headers(user: User) -> dict[str, str]:
+        return {"Authorization": f"Bearer {token_for(user)}"}
+
+    return _headers
+
+
+ROLE_NAMES = [Role.ADMIN, Role.MANAGER, Role.EMPLOYEE, Role.AUDITOR]

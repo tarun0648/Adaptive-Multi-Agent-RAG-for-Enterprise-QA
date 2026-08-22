@@ -21,6 +21,10 @@ services:
       - --innodb-flush-log-at-trx-commit=0
       - --sync-binlog=0
       - --skip-innodb-doublewrite
+      # No binary log at all: nothing replicates from a throwaway test database,
+      # it removes the SUPER-privilege requirement for creating the audit_log
+      # triggers, and it is measurably faster.
+      - --skip-log-bin
     environment:
       MYSQL_ROOT_PASSWORD: argus_test_root
       MYSQL_DATABASE: argus_test

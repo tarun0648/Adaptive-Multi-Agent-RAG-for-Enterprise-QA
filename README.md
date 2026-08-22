@@ -52,7 +52,7 @@ Infrastructure only. There is no retrieval, no agent and no evaluation yet.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Skeleton, infrastructure, test harness | **Done** |
-| 2 | Data model, auth, RBAC, audit trail | Not started |
+| 2 | Data model, auth, RBAC, audit trail | **Done** |
 | 3 | Ingestion and hybrid retrieval | Not started |
 | 4 | LLM provider, tracing, cost accounting | Not started |
 | 5 | Architectures A and B | Not started |
@@ -66,7 +66,7 @@ Infrastructure only. There is no retrieval, no agent and no evaluation yet.
 
 ## Architecture as it exists today
 
-This diagram reflects Phase 1 only, and is updated each phase.
+This diagram reflects Phases 1–2, and is updated each phase.
 
 ```mermaid
 graph TB
@@ -77,30 +77,70 @@ graph TB
     subgraph api["FastAPI application (argus)"]
         MW["RequestContextMiddleware<br/>request id → ContextVar → logs"]
         EH["Exception handlers<br/>ArgusError → HTTP, one place"]
-        H["/health · /health/ready"]
-        DEP["Dependencies<br/>engine · redis · qdrant"]
-        CFG["config.py<br/><i>every tunable, no literals elsewhere</i>"]
-        LOG["structlog<br/>JSON, correlated by request id"]
-        LLM["LLMProvider protocol<br/>+ FakeLLMProvider"]
+
+        subgraph authz["Authentication and authorization"]
+            AUTH["/auth login · refresh · logout · me<br/>JWT access + rotating refresh"]
+            RP["require_permission(...)<br/><i>on every data route</i>"]
+            SCOPE["AccessScope · DataScope<br/>row-level: self / team / org"]
+        end
+
+        subgraph routes["Data routes"]
+            R["users · documents · conversations<br/>employees · expenses · tickets<br/>leave · departments · permissions · audit"]
+        end
+
+        HEALTH["/health · /health/ready"]
+    end
+
+    subgraph audit["Audit (structural, not opt-in)"]
+        LISTEN["SQLAlchemy before_flush / after_flush<br/><i>catches every ORM mutation</i>"]
+        ACTOR["AuditActor ContextVar"]
     end
 
     subgraph infra["Containers (infra/docker-compose.yml)"]
-        MYSQL[("MySQL 8<br/><i>schema in Phase 2</i>")]
-        REDIS[("Redis 7<br/><i>cache/queue in Phase 3</i>")]
+        MYSQL[("MySQL 8 · 18 tables<br/>Alembic migrations<br/>audit_log append-only triggers")]
+        REDIS[("Redis 7<br/>login rate limit · token denylist")]
         QDRANT[("Qdrant<br/><i>vectors in Phase 3</i>")]
     end
 
-    HTTP --> MW --> EH --> H
-    H --> DEP
-    DEP -->|ping| MYSQL
-    DEP -->|ping| REDIS
-    DEP -->|ping| QDRANT
-    CFG -.-> DEP
-    LOG -.-> MW
+    HTTP --> MW --> EH --> AUTH
+    EH --> R
+    EH --> HEALTH
+    AUTH -->|access token| RP --> SCOPE --> R
+    R --> MYSQL
+    AUTH --> REDIS
+    RP -.->|denials| LISTEN
+    R --> LISTEN
+    ACTOR -.-> LISTEN
+    LISTEN --> MYSQL
+    HEALTH -.-> QDRANT
 
-    style LLM stroke-dasharray: 5 5
+    style QDRANT stroke-dasharray: 5 5
     style infra fill:#f6f8fa,stroke:#d0d7de
 ```
+
+Dashed: present but not yet carrying application traffic. Retrieval arrives in
+Phase 3.
+
+### What Phase 2 added
+
+- **18 tables** under Alembic, reversible (`downgrade base` → `upgrade head` is
+  a test), covering tenancy, auth, documents and chunks, permissions, tracing,
+  the audit log, and a realistic HR/expenses/tickets domain for the Database
+  Agent to query in Phase 6.
+- **Auth**: argon2id passwords with timing equalisation on unknown accounts,
+  short-lived JWT access tokens, opaque rotating refresh tokens with family
+  revocation on reuse, a Redis denylist so logout is immediate, and per-identity
+  plus per-IP login rate limiting.
+- **RBAC**: four roles, a declarative capability map, and `require_permission`
+  on every data route — with a test that walks the route table and fails the
+  build if an unprotected route appears.
+- **Row-level scoping**: an employee sees their own HR rows, a manager sees their
+  direct reports', an admin or auditor sees the organisation. Document access
+  resolves through the same `AccessScope` that Phase 3 turns into a Qdrant
+  payload filter.
+- **Audit**: hooked into SQLAlchemy's unit of work, so no route, worker or script
+  can mutate a row without producing an audit entry — and `audit_log` is
+  append-only, enforced by database triggers rather than by convention.
 
 Dashed: defined but not yet wired into a request path. The real NVIDIA NIM
 provider arrives in Phase 4.
@@ -115,8 +155,33 @@ git clone <this-repo> && cd argus
 cp backend/.env.example .env      # edit if you like; every value has a working default
 make install                      # creates backend/.venv with Python 3.11
 make up                           # MySQL, Redis, Qdrant and the API
+make migrate                      # apply the schema
+make seed                         # deterministic demo data
 curl -s localhost:8000/health/ready | python3 -m json.tool
 ```
+
+### Demo accounts
+
+`make seed` creates one organisation (`northwind`) with five accounts across the
+four roles, all with the password `argus-demo-password-2026`:
+
+| Email | Role | Sees |
+|---|---|---|
+| `admin@northwind.example` | admin | everything in the org |
+| `manager@northwind.example` | manager | self + direct reports |
+| `employee@northwind.example` | employee | only their own rows |
+| `employee2@northwind.example` | employee | only their own rows |
+| `auditor@northwind.example` | auditor | everything, read-only, plus the audit log |
+
+```bash
+curl -s -X POST localhost:8000/auth/login -H 'Content-Type: application/json' \
+  -d '{"organization_slug":"northwind","email":"employee@northwind.example","password":"argus-demo-password-2026"}'
+```
+
+The seed is deterministic — `make seed-verify` proves three consecutive fresh
+runs produce an identical content hash. That matters because Phase 8 compares
+architectures against this data; if it drifted, the comparison would be measuring
+the seed script.
 
 The stack publishes MySQL on **3307** and Redis on **6380**, not their standard
 ports — a locally installed MySQL or Redis holds those, and binding them would
@@ -154,8 +219,14 @@ backend/          Python package `argus` (src/ layout) — the entire backend
     main.py         app factory + lifespan (no import-time `app` object)
     api/            middleware, exception handlers, health router
     db/ cache/ vectorstore/   MySQL, Redis and Qdrant clients + health probes
+    auth/           argon2 passwords, JWT + rotating refresh, rate limit, denylist
+    permissions/    capabilities (static, role-based) + scopes (dynamic, row-level)
+    audit/          unit-of-work listeners; auditing a route cannot forget
+    db/             models, enums, migrations-backed schema, session dependency
     llm/            provider protocol + deterministic FakeLLMProvider
-  tests/            135 tests; integration tests hit real containers
+  migrations/       Alembic; reversible, tested against real MySQL
+  scripts/          seed.py (deterministic), db_reset.py
+  tests/            565 tests; integration tests hit real containers
 frontend/         placeholder — React app lands in Phase 9
 infra/            docker-compose (dev and ephemeral test), MySQL init
 docs/adr/         architecture decision records
@@ -183,8 +254,9 @@ These are enforced, not aspirational.
 
 `ruff` (lint + format), `mypy --strict` on `src/`, and `pytest` with coverage
 failing under 80%. CI additionally builds the backend image and smoke-tests that
-it serves liveness. Current: **135 tests passing, 98% line coverage** on
-`src/argus` — measured by `make test`, not estimated.
+it serves liveness. Current: **565 tests passing, 97% coverage** on `src/argus`
+(97% on both `argus/auth` and `argus/permissions`) — measured by `make test`,
+not estimated.
 
 ## Documentation
 

@@ -11,9 +11,23 @@ import uuid
 
 import pytest
 from qdrant_client.models import PointStruct
-from sqlalchemy import text
+from sqlalchemy import func, select, text
+
+from argus.db.models.organization import Organization
 
 pytestmark = pytest.mark.integration
+
+# Written and rolled back by the transaction-isolation tests below. Uses a real
+# table now that Phase 2 has a schema; the Phase 1 scratch table it replaced left
+# an object behind that `alembic downgrade base` could not remove.
+PROBE_SLUG = "rollback-probe"
+
+
+async def _probe_count(session) -> int:
+    statement = (
+        select(func.count()).select_from(Organization).where(Organization.slug == PROBE_SLUG)
+    )
+    return int((await session.execute(statement)).scalar_one())
 
 
 class TestMySQL:
@@ -30,42 +44,25 @@ class TestMySQL:
         charset = (await db_session.execute(text("SELECT @@character_set_database"))).scalar_one()
         assert charset == "utf8mb4"
 
-    async def test_writes_are_visible_inside_the_test(self, db_session, harness_table):
-        await db_session.execute(
-            text(f"INSERT INTO {harness_table} (label) VALUES (:label)"),
-            {"label": "written-by-test-a"},
-        )
-        count = (
-            await db_session.execute(text(f"SELECT COUNT(*) FROM {harness_table}"))
-        ).scalar_one()
-        assert count == 1
+    async def test_writes_are_visible_inside_the_test(self, db_session, migrated_database):
+        db_session.add(Organization(name="Rollback probe", slug=PROBE_SLUG))
+        await db_session.flush()
+        assert await _probe_count(db_session) == 1
 
-    async def test_previous_test_was_rolled_back(self, db_session, harness_table):
+    async def test_previous_test_was_rolled_back(self, db_session, migrated_database):
         # Depends on the test above having inserted a row. If the rollback
         # fixture regressed, this is the test that catches it.
-        count = (
-            await db_session.execute(text(f"SELECT COUNT(*) FROM {harness_table}"))
-        ).scalar_one()
-        assert count == 0
+        assert await _probe_count(db_session) == 0
 
-    async def test_commit_inside_a_test_is_still_rolled_back(self, db_session, harness_table):
-        await db_session.execute(
-            text(f"INSERT INTO {harness_table} (label) VALUES (:label)"),
-            {"label": "committed"},
-        )
+    async def test_commit_inside_a_test_is_still_rolled_back(self, db_session, migrated_database):
+        db_session.add(Organization(name="Rollback probe", slug=PROBE_SLUG))
         # Code under test may legitimately commit; the outer transaction still
         # discards it because the session joined it via SAVEPOINT.
         await db_session.commit()
-        count = (
-            await db_session.execute(text(f"SELECT COUNT(*) FROM {harness_table}"))
-        ).scalar_one()
-        assert count == 1
+        assert await _probe_count(db_session) == 1
 
-    async def test_commit_did_not_survive(self, db_session, harness_table):
-        count = (
-            await db_session.execute(text(f"SELECT COUNT(*) FROM {harness_table}"))
-        ).scalar_one()
-        assert count == 0
+    async def test_commit_did_not_survive(self, db_session, migrated_database):
+        assert await _probe_count(db_session) == 0
 
 
 class TestRedis:

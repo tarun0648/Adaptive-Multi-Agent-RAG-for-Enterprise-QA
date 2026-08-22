@@ -106,6 +106,14 @@ jobs:
             --cov-report=xml \
             --cov-fail-under=80
 
+      # The security-critical modules carry a higher bar than the project
+      # average, so a drop there cannot hide behind well-covered model files.
+      - name: Coverage gate on auth and permissions
+        working-directory: backend
+        run: |
+          .venv/bin/coverage report --include="src/argus/auth/*" --fail-under=90
+          .venv/bin/coverage report --include="src/argus/permissions/*" --fail-under=90
+
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v4
@@ -140,6 +148,7 @@ jobs:
           docker run -d --name argus-api-ci -p 8000:8000 \
             -e ARGUS_DATABASE__PASSWORD=unused \
             -e ARGUS_LLM__API_KEY=unused \
+            -e ARGUS_AUTH__JWT_SECRET=ci-smoke-test-signing-secret-long-enough-for-hs256 \
             argus-api:ci
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8000/health > /dev/null; then

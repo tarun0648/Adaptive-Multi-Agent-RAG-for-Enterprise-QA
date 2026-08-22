@@ -17,6 +17,8 @@ from typing import Any, ClassVar
 
 __all__ = [
     "ArgusError",
+    "AuthenticationError",
+    "AuthorizationError",
     "CacheError",
     "ConfigurationError",
     "DatabaseError",
@@ -25,6 +27,7 @@ __all__ = [
     "LLMError",
     "NotFoundError",
     "OperationTimeoutError",
+    "RateLimitedError",
     "VectorStoreError",
 ]
 
@@ -86,6 +89,32 @@ class NotFoundError(ArgusError):
 
     code = "not_found"
     http_status = 404
+
+
+class AuthenticationError(ArgusError):
+    """The caller is not authenticated, or the credential presented is invalid.
+
+    The message is deliberately uniform across "no such user", "wrong password"
+    and "inactive account". Distinguishing them turns the login endpoint into an
+    account-existence oracle.
+    """
+
+    code = "authentication_failed"
+    http_status = 401
+
+
+class AuthorizationError(ArgusError):
+    """The caller is authenticated but not allowed to do this."""
+
+    code = "permission_denied"
+    http_status = 403
+
+
+class RateLimitedError(ArgusError):
+    """The caller has exceeded a rate limit."""
+
+    code = "rate_limited"
+    http_status = 429
 
 
 class DependencyError(ArgusError):

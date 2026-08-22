@@ -19,6 +19,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from argus.api.exception_handlers import register_exception_handlers
 from argus.api.health import router as health_router
 from argus.api.middleware import RequestContextMiddleware
+from argus.api.routers.auth import router as auth_router
+from argus.api.routers.resources import router as resources_router
+from argus.audit.listeners import register_audit_listeners
 from argus.cache.client import create_redis
 from argus.config import Settings, get_settings
 from argus.db.engine import create_engine, create_session_factory
@@ -122,6 +125,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.add_middleware(RequestContextMiddleware, header_name=settings.request_id_header)
 
+    # Attached to the Session class, so every session in the process is audited
+    # -- including ones created by the worker or a script, which never touch this
+    # factory. Registering here rather than at import time keeps the side effect
+    # in one visible place.
+    register_audit_listeners()
+
     register_exception_handlers(app)
     app.include_router(health_router)
+    app.include_router(auth_router)
+    app.include_router(resources_router)
     return app

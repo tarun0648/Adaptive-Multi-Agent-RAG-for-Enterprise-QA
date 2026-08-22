@@ -23,6 +23,7 @@ def _minimal(**overrides: object) -> Settings:
         "_env_file": None,
         "database": {"password": "pw"},
         "llm": {"api_key": "key"},
+        "auth": {"jwt_secret": "a-test-signing-secret-of-sufficient-length"},
     }
     base.update(overrides)
     return build_settings(**base)
@@ -47,10 +48,15 @@ class TestFailFast:
         # The operator needs the variable to export, not the pydantic field path.
         assert "ARGUS_DATABASE__PASSWORD" in message
         assert "ARGUS_LLM__API_KEY" in message
+        assert "ARGUS_AUTH__JWT_SECRET" in message
 
     def test_missing_only_one_secret_still_fails(self):
         with pytest.raises(ConfigurationError) as excinfo:
-            build_settings(_env_file=None, database={"password": "pw"})
+            build_settings(
+                _env_file=None,
+                database={"password": "pw"},
+                auth={"jwt_secret": "a-test-signing-secret-of-sufficient-length"},
+            )
         assert "ARGUS_LLM__API_KEY" in str(excinfo.value)
 
     def test_invalid_enum_value_is_reported_with_its_variable(self):
@@ -59,10 +65,36 @@ class TestFailFast:
         assert "ARGUS_ENVIRONMENT" in str(excinfo.value)
 
 
+class TestJwtSecretStrength:
+    """RFC 7518 requires an HMAC key at least as long as its hash output.
+
+    PyJWT only warns; a weak signing key is a complete authentication bypass once
+    guessed, so ARGUS refuses to start instead.
+    """
+
+    def test_short_secret_is_rejected(self):
+        with pytest.raises(ConfigurationError) as excinfo:
+            _minimal(auth={"jwt_secret": "too-short"})
+        assert "ARGUS_AUTH__JWT_SECRET" in str(excinfo.value)
+        assert "32 bytes" in str(excinfo.value)
+
+    def test_secret_at_the_boundary_is_accepted(self):
+        assert _minimal(auth={"jwt_secret": "x" * 32}) is not None
+
+    @pytest.mark.parametrize(
+        ("algorithm", "minimum"), [("HS256", 32), ("HS384", 48), ("HS512", 64)]
+    )
+    def test_stronger_algorithms_demand_longer_keys(self, algorithm, minimum):
+        with pytest.raises(ConfigurationError):
+            _minimal(auth={"jwt_secret": "x" * (minimum - 1), "jwt_algorithm": algorithm})
+        assert _minimal(auth={"jwt_secret": "x" * minimum, "jwt_algorithm": algorithm})
+
+
 class TestNestedEnvironmentOverrides:
     def test_double_underscore_populates_nested_group(self, monkeypatch):
         monkeypatch.setenv("ARGUS_DATABASE__PASSWORD", "pw")
         monkeypatch.setenv("ARGUS_LLM__API_KEY", "key")
+        monkeypatch.setenv("ARGUS_AUTH__JWT_SECRET", "a-secret-long-enough-for-hs256-validation")
         monkeypatch.setenv("ARGUS_RETRIEVAL__TOP_K", "11")
         monkeypatch.setenv("ARGUS_AGENTS__MAX_STEPS", "3")
         settings = build_settings(_env_file=None)
@@ -124,6 +156,7 @@ class TestSettingsSingleton:
     def test_get_settings_is_cached(self, monkeypatch):
         monkeypatch.setenv("ARGUS_DATABASE__PASSWORD", "pw")
         monkeypatch.setenv("ARGUS_LLM__API_KEY", "key")
+        monkeypatch.setenv("ARGUS_AUTH__JWT_SECRET", "a-secret-long-enough-for-hs256-validation")
         get_settings.cache_clear()
         first = get_settings()
         second = get_settings()
