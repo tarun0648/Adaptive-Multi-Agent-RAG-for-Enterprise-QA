@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Consumed by backend/tests/conftest.py. Ports match infra/docker-compose.test.yml
+  # so the suite behaves identically locally and in CI.
+  ARGUS_TEST_HOST: 127.0.0.1
+  ARGUS_TEST_MYSQL_PORT: 13306
+  ARGUS_TEST_REDIS_PORT: 16379
+  ARGUS_TEST_QDRANT_PORT: 16333
+  ARGUS_TEST_QDRANT_GRPC_PORT: 16334
+
+jobs:
+  quality:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: argus_test_root
+          MYSQL_DATABASE: argus_test
+          MYSQL_USER: argus_test
+          MYSQL_PASSWORD: argus_test_password
+        ports:
+          - 13306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=24
+          --health-start-period=20s
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 16379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=3s
+          --health-timeout=3s
+          --health-retries=10
+
+      qdrant:
+        # Kept in lockstep with the qdrant-client pin in backend/pyproject.toml.
+        image: qdrant/qdrant:v1.19.0
+        ports:
+          - 16333:6333
+          - 16334:6334
+        options: >-
+          --health-cmd="bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"
+          --health-interval=3s
+          --health-timeout=5s
+          --health-retries=15
+          --health-start-period=5s
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          # Keyed on the lock inputs so a dependency change invalidates the cache
+          # and an unchanged tree reuses it.
+          enable-cache: true
+          cache-dependency-glob: "backend/pyproject.toml"
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          uv venv --python 3.11
+          uv pip install -e ".[dev]"
+
+      - name: Ruff (lint)
+        working-directory: backend
+        run: .venv/bin/ruff check --output-format=github .
+
+      - name: Ruff (format check)
+        working-directory: backend
+        run: .venv/bin/ruff format --check .
+
+      - name: mypy --strict
+        working-directory: backend
+        run: .venv/bin/mypy --strict src/
+
+      - name: pytest
+        working-directory: backend
+        run: |
+          .venv/bin/python -m pytest -v \
+            --cov=src/argus \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=80
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: backend/coverage.xml
+          if-no-files-found: warn
+
+  image:
+    name: Backend image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # A green test suite with an unbuildable image is a broken main branch that
+      # only shows up at deploy time.
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: false
+          load: true
+          tags: argus-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test the image starts and serves liveness
+        run: |
+          docker run -d --name argus-api-ci -p 8000:8000 \
+            -e ARGUS_DATABASE__PASSWORD=unused \
+            -e ARGUS_LLM__API_KEY=unused \
+            argus-api:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health > /dev/null; then
+              echo "Liveness OK"; curl -s http://127.0.0.1:8000/health; exit 0
+            fi
+            sleep 2
+          done
+          echo "API never became live"; docker logs argus-api-ci; exit 1
+
+      - name: Container logs
+        if: always()
+        run: docker logs argus-api-ci || true

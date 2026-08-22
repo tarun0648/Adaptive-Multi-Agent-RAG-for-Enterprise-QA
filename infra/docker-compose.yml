@@ -1,0 +1,117 @@
+# Development stack. Every value has a default so this file works with
+#   docker compose -f infra/docker-compose.yml up
+# from a clean clone with no .env present.
+name: argus
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: argus-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      # Statement timeout the text-to-SQL agent relies on in Phase 6; set here so
+      # the guarantee is a property of the server, not of the calling code.
+      - --max-execution-time=30000
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-argus_root_password}
+      MYSQL_DATABASE: ${ARGUS_DATABASE__NAME:-argus}
+      MYSQL_USER: ${ARGUS_DATABASE__USER:-argus}
+      MYSQL_PASSWORD: ${ARGUS_DATABASE__PASSWORD:-argus_dev_password}
+    ports:
+      # Published on 3307, not 3306. A locally installed MySQL is extremely
+      # common and holds 3306; binding it by default would make `make up` fail
+      # on those machines. Nothing inside the stack uses this mapping -- the API
+      # reaches MySQL at mysql:3306 over the compose network -- it exists purely
+      # so a developer can attach a client from the host.
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # --silent so a failed ping does not spam the container log every 10s.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  redis:
+    image: redis:7-alpine
+    container_name: argus-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    ports:
+      # 6380 for the same reason as MySQL's 3307 above.
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  qdrant:
+    # Server and client minor versions must stay in lockstep: qdrant-client
+    # refuses to talk to a server more than one minor version away. The pin in
+    # backend/pyproject.toml and this tag are changed together.
+    image: qdrant/qdrant:v1.19.0
+    container_name: argus-qdrant
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: 6333
+      QDRANT__SERVICE__GRPC_PORT: 6334
+      QDRANT__LOG_LEVEL: INFO
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # The Qdrant image ships no curl or wget, so the check opens a TCP socket
+      # with bash's /dev/tcp instead of adding a package just to be probed.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: argus-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    environment:
+      ARGUS_ENVIRONMENT: ${ARGUS_ENVIRONMENT:-local}
+      ARGUS_OBSERVABILITY__LOG_FORMAT: ${ARGUS_OBSERVABILITY__LOG_FORMAT:-json}
+      ARGUS_DATABASE__HOST: mysql
+      ARGUS_DATABASE__PORT: 3306
+      ARGUS_DATABASE__USER: ${ARGUS_DATABASE__USER:-argus}
+      ARGUS_DATABASE__PASSWORD: ${ARGUS_DATABASE__PASSWORD:-argus_dev_password}
+      ARGUS_DATABASE__NAME: ${ARGUS_DATABASE__NAME:-argus}
+      ARGUS_REDIS__HOST: redis
+      ARGUS_REDIS__PORT: 6379
+      ARGUS_QDRANT__HOST: qdrant
+      ARGUS_QDRANT__PORT: 6333
+      ARGUS_QDRANT__GRPC_PORT: 6334
+      # Placeholder so the stack starts before a NIM key exists. No LLM call is
+      # made before Phase 4; the key becomes genuinely required then.
+      ARGUS_LLM__API_KEY: ${ARGUS_LLM__API_KEY:-nvapi-placeholder-phase1}
+    ports:
+      - "${ARGUS_API_PORT:-8000}:8000"
+
+volumes:
+  mysql_data:
+  redis_data:
+  qdrant_data:

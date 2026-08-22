@@ -1,0 +1,74 @@
+# Ephemeral stack for the test suite.
+#
+# Three differences from the dev stack, each deliberate:
+#   1. Non-default ports, so running tests never touches -- or is polluted by --
+#      the data in the dev stack.
+#   2. tmpfs storage, so state cannot leak between runs and teardown is instant.
+#      A test suite that passes only on a warm volume is not a test suite.
+#   3. No API container. Tests drive the app in-process through httpx ASGI
+#      transport, which is faster and lets them patch internals.
+name: argus-test
+
+services:
+  mysql-test:
+    image: mysql:8.0
+    container_name: argus-test-mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      # Durability traded away on purpose: this data is discarded after the run,
+      # and skipping fsync roughly halves MySQL setup time in CI.
+      - --innodb-flush-log-at-trx-commit=0
+      - --sync-binlog=0
+      - --skip-innodb-doublewrite
+    environment:
+      MYSQL_ROOT_PASSWORD: argus_test_root
+      MYSQL_DATABASE: argus_test
+      MYSQL_USER: argus_test
+      MYSQL_PASSWORD: argus_test_password
+    ports:
+      - "13306:3306"
+    tmpfs:
+      - /var/lib/mysql:rw,size=1g
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: argus-test-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "16379:6379"
+    tmpfs:
+      - /data:rw,size=128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  qdrant-test:
+    # Server and client minor versions must stay in lockstep: qdrant-client
+    # refuses to talk to a server more than one minor version away. The pin in
+    # backend/pyproject.toml and this tag are changed together.
+    image: qdrant/qdrant:v1.19.0
+    container_name: argus-test-qdrant
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: 6333
+      QDRANT__SERVICE__GRPC_PORT: 6334
+      QDRANT__LOG_LEVEL: WARN
+    ports:
+      - "16333:6333"
+      - "16334:6334"
+    tmpfs:
+      - /qdrant/storage:rw,size=512m
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
